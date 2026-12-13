@@ -7,4 +7,4 @@ user_bp = Blueprint(
     template_folder="templates"
 )
 
-from . import views
+from . import models, views, commands  # noqa: E402,F401

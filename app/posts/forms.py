@@ -12,7 +12,7 @@ from wtforms.validators import DataRequired, Length
 
 from app import db
 
-from .models import Tag, User, utc_now
+from .models import Tag, utc_now
 
 
 def strip_text(value):
@@ -66,12 +66,6 @@ class PostForm(FlaskForm):
         validators=[DataRequired()],
     )
 
-    author_id = SelectField(
-        "Автор",
-        coerce=int,
-        validators=[DataRequired(message="Оберіть автора.")],
-    )
-
     tags = SelectMultipleField(
         "Теги",
         coerce=int,
@@ -81,9 +75,6 @@ class PostForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        users = db.session.scalars(db.select(User).order_by(User.id)).all()
-        self.author_id.choices = [(user.id, user.username) for user in users]
 
         all_tags = db.session.scalars(db.select(Tag).order_by(Tag.name)).all()
         self.tags.choices = [(tag.id, tag.name) for tag in all_tags]

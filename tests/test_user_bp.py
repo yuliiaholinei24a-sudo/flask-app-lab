@@ -1,7 +1,7 @@
 import unittest
 
 from app import create_app, db
-from app.posts.models import User
+from app.users.models import User
 
 
 class FlaskUserTestCase(unittest.TestCase):
@@ -106,6 +106,31 @@ class FlaskUserTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Welcome, oscar!", html)
         self.assertIn("oscar@gmail.com", html)
+
+    def test_login_redirects_to_safe_next(self):
+        self.create_user(username="oscar", email="oscar@gmail.com", password="mypassword")
+
+        response = self.client.post(
+            "/users/login?next=/post/create",
+            data={"email": "oscar@gmail.com", "password": "mypassword"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/post/create")
+
+    def test_login_ignores_external_next(self):
+        self.create_user(username="oscar", email="oscar@gmail.com", password="mypassword")
+
+        for target in ("https://evil.example.com", "//evil.example.com"):
+            with self.subTest(target=target):
+                self.client.get("/users/logout")
+                response = self.client.post(
+                    f"/users/login?next={target}",
+                    data={"email": "oscar@gmail.com", "password": "mypassword"},
+                )
+
+                self.assertEqual(response.status_code, 302)
+                self.assertNotIn("evil", response.headers["Location"])
 
     def test_login_invalid_password(self):
         self.create_user(username="oscar", email="oscar@gmail.com", password="mypassword")

@@ -3,7 +3,7 @@ from wtforms import BooleanField, PasswordField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp, ValidationError
 
 from app import db
-from app.posts.models import User
+from .models import User
 
 
 class RegistrationForm(FlaskForm):

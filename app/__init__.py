@@ -56,6 +56,13 @@ def create_app(config_name=None):
     app.register_blueprint(product_bp)
     app.register_blueprint(post_bp)
 
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template(
+            "403.html",
+            title="Доступ заборонено",
+        ), 403
+
     @app.errorhandler(404)
     def page_not_found(error):
         return render_template(

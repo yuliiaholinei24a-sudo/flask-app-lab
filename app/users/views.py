@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from flask import (
     flash,
     make_response,
@@ -10,13 +12,21 @@ from flask import (
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app import db
-from app.posts.models import User
+from .models import User
 
 from . import user_bp
 from .forms import LoginForm, RegistrationForm
 
 
 COOKIE_PREFIX = "lab4_"
+
+
+def is_safe_redirect(target):
+    """Дозволяє лише відносні шляхи в межах сайту (захист від open redirect)."""
+    if not target:
+        return False
+    parsed = urlsplit(target)
+    return not parsed.scheme and not parsed.netloc and target.startswith("/") and not target.startswith("//")
 
 
 @user_bp.route("/hi/<string:name>")
@@ -84,6 +94,8 @@ def login():
             flash("You logged in successfully!", "success")
 
             next_page = request.args.get("next")
+            if not is_safe_redirect(next_page):
+                next_page = None
             return redirect(next_page or url_for("users.account"))
 
         flash("Error: Invalid email or password.", "danger")
