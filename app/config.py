@@ -19,6 +19,9 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "app" / "static" / "uploads"))
+    MAX_CONTENT_LENGTH = 6 * 1024 * 1024
+
 
 class DevelopmentConfig(Config):
     DEBUG = True

@@ -41,6 +41,10 @@ class User(db.Model, UserMixin):
         cascade="all, delete-orphan",
     )
 
+    added_books: Mapped[list["Book"]] = relationship(  # noqa: F821
+        back_populates="added_by",
+    )
+
     @property
     def is_admin(self) -> bool:
         return self.role == ROLE_ADMIN

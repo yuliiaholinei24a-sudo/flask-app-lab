@@ -5,3 +5,4 @@ venv/
 app/contacts.log
 instance/
 *.pyc
+app/static/uploads/

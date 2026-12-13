@@ -1,12 +1,15 @@
 import os
+import sqlite3
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase
 
 from .config import configurations
@@ -14,6 +17,19 @@ from .config import configurations
 
 class Base(DeclarativeBase):
     pass
+
+
+def _unicode_lower(value):
+    return value.lower() if isinstance(value, str) else value
+
+
+@event.listens_for(Engine, "connect")
+def _sqlite_unicode_lower(dbapi_connection, connection_record):
+    """Вбудований LOWER() у SQLite працює лише з ASCII, тож пошук без
+    урахування регістру (ilike) не знаходив кирилицю. Замінюємо його на
+    Python-версію, що підтримує Unicode."""
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        dbapi_connection.create_function("lower", 1, _unicode_lower, deterministic=True)
 
 
 db = SQLAlchemy(model_class=Base)
@@ -48,13 +64,25 @@ def create_app(config_name=None):
 
     from .views import register_routes
     from .users import user_bp
-    from .products import product_bp
+    from .books import book_bp
     from .posts import post_bp
 
     register_routes(app)
     app.register_blueprint(user_bp)
-    app.register_blueprint(product_bp)
+    app.register_blueprint(book_bp)
     app.register_blueprint(post_bp)
+
+    @app.template_global()
+    def url_with_page(page):
+        """URL поточної сторінки з іншим номером сторінки (зберігає пошук і фільтри)."""
+        args = request.args.to_dict()
+        args["page"] = page
+        return url_for(request.endpoint, **(request.view_args or {}), **args)
+
+    @app.errorhandler(413)
+    def request_too_large(error):
+        flash("Файл завеликий. Максимальний розмір — 5 МБ.", "danger")
+        return redirect(request.path)
 
     @app.errorhandler(403)
     def forbidden(error):

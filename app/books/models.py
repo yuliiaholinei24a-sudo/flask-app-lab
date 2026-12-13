@@ -1,0 +1,59 @@
+from datetime import datetime, timezone
+from typing import Optional
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app import db
+
+
+def utc_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class Genre(db.Model):
+    __tablename__ = "genres"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+
+    books: Mapped[list["Book"]] = relationship(back_populates="genre")
+
+    def __repr__(self):
+        return f"<Genre {self.name!r}>"
+
+
+class Book(db.Model):
+    __tablename__ = "books"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
+    author: Mapped[str] = mapped_column(String(150), nullable=False, index=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    published_year: Mapped[Optional[int]] = mapped_column(Integer)
+    cover: Mapped[Optional[str]] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False)
+
+    genre_id: Mapped[int] = mapped_column(ForeignKey("genres.id"), nullable=False)
+    genre: Mapped["Genre"] = relationship(back_populates="books")
+
+    added_by_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+    )
+    added_by: Mapped[Optional["User"]] = relationship(  # noqa: F821
+        back_populates="added_books",
+    )
+
+    @property
+    def cover_path(self):
+        """Шлях до обкладинки відносно static (або None)."""
+        return f"uploads/covers/{self.cover}" if self.cover else None
+
+    def can_be_edited_by(self, user) -> bool:
+        if user is None or not user.is_authenticated:
+            return False
+        return user.is_admin or user.id == self.added_by_id
+
+    def __repr__(self):
+        return f"<Book {self.id}: {self.title!r}>"
