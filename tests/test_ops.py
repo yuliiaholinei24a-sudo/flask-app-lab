@@ -111,5 +111,28 @@ class ErrorHandlingTests(unittest.TestCase):
         self.assertTrue(any("Unhandled error" in line for line in logs.output))
 
 
+class DemoSeedTests(unittest.TestCase):
+    def test_demo_seed_is_idempotent(self):
+        app = create_app("testing")
+        with app.app_context():
+            db.create_all()
+            runner = app.test_cli_runner()
+
+            first = runner.invoke(args=["demo", "seed", "--password", "pass12345"])
+            self.assertEqual(first.exit_code, 0, first.output)
+            second = runner.invoke(args=["demo", "seed"])
+            self.assertIn("вже є", second.output)
+
+            from app.notifications.models import Notification
+            from app.posts.models import Post
+
+            self.assertEqual(db.session.scalar(db.select(db.func.count(Post.id))), 6)
+            bookworm = db.session.scalar(db.select(User).where(User.username == "bookworm"))
+            self.assertTrue(bookworm.is_admin and bookworm.check_password("pass12345"))
+            self.assertGreater(db.session.scalar(
+                db.select(db.func.count(Notification.id)).where(Notification.recipient_id == bookworm.id)), 0)
+            db.drop_all()
+
+
 if __name__ == "__main__":
     unittest.main()

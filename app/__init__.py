@@ -97,6 +97,10 @@ def create_app(config_name=None):
     app.register_blueprint(notifications_bp)
     setup_admin(app)
 
+    from .demo import register_demo
+
+    register_demo(app)
+
     @app.context_processor
     def inject_unread_notifications():
         from flask_login import current_user
