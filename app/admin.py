@@ -1,4 +1,3 @@
-"""Адміністративна панель (Flask-Admin): користувачі, публікації, коментарі, каталог."""
 from flask import abort, flash, redirect, request, url_for
 from flask_admin import Admin, AdminIndexView, expose
 from flask_admin.actions import action
@@ -13,8 +12,6 @@ from app.text import clean_html
 
 
 class AdminForm(FlaskForm):
-    """FlaskForm (CSRF-токен Flask-WTF) + атрибут _obj, який потрібен валідатору
-    унікальності Flask-Admin, щоб не вважати дублікатом сам редагований запис."""
 
     def __init__(self, *args, **kwargs):
         self._obj = kwargs.get("obj")
@@ -89,7 +86,7 @@ class PostAdmin(AdminOnlyMixin, ModelView):
     form_columns = ("title", "post_type", "rating", "book", "tags", "is_active", "content")
 
     def on_model_change(self, form, model, is_created):
-        model.content = clean_html(model.content)   # навіть адмін не вставить скрипт
+        model.content = clean_html(model.content)
 
     @action("hide", "Приховати", "Приховати обрані публікації?")
     def action_hide(self, ids):

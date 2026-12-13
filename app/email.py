@@ -1,9 +1,3 @@
-"""Надсилання електронних листів (Flask-Mail).
-
-Лист рендериться в контексті запиту (щоб працювали абсолютні url_for),
-а надсилається у фоновому потоці, щоб не гальмувати відповідь сервера.
-Якщо SMTP не налаштовано (MAIL_SERVER порожній), листи лише логуються.
-"""
 from threading import Thread
 
 from flask import current_app, render_template
@@ -17,7 +11,7 @@ def _deliver(app, message):
         try:
             mail.send(message)
             app.logger.info("Email '%s' sent to %s", message.subject, message.recipients)
-        except Exception:  # noqa: BLE001 — помилка пошти не повинна ламати застосунок
+        except Exception:
             app.logger.exception("Email '%s' to %s failed", message.subject, message.recipients)
 
 

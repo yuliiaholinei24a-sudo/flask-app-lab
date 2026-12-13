@@ -44,15 +44,14 @@ class Book(db.Model):
     added_by_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"),
     )
-    added_by: Mapped[Optional["User"]] = relationship(  # noqa: F821
+    added_by: Mapped[Optional["User"]] = relationship(
         back_populates="added_books",
     )
 
-    posts: Mapped[list["Post"]] = relationship(back_populates="book")  # noqa: F821
+    posts: Mapped[list["Post"]] = relationship(back_populates="book")
 
     @property
     def cover_path(self):
-        """Шлях до обкладинки відносно UPLOAD_FOLDER (або None)."""
         return f"covers/{self.cover}" if self.cover else None
 
     def can_be_edited_by(self, user) -> bool:
@@ -78,7 +77,6 @@ SHELF_STATUSES = {
 
 
 class ShelfEntry(db.Model):
-    """Association Object (Many-to-Many з даними): книга на полиці користувача."""
 
     __tablename__ = "shelf_entries"
 

@@ -30,7 +30,6 @@ def strip_text(value):
 
 
 def parse_tags(raw) -> list[str]:
-    """'#Фентезі, класика  #фентезі' -> ['фентезі', 'класика']"""
     names = []
     for chunk in re.split(r"[,\s]+", raw or ""):
         name = chunk.strip().lstrip("#").lower()

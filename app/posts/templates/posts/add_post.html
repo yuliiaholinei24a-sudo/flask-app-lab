@@ -80,7 +80,6 @@
     <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/translations/uk.js"></script>
     <script>
         (function () {
-            // Візуальний редактор. Сервер однаково очищає HTML (nh3), тож це лише зручність.
             const textarea = document.querySelector("#content");
             if (window.ClassicEditor && textarea) {
                 ClassicEditor.create(textarea, {
@@ -97,7 +96,6 @@
                 }).catch(function (error) { console.error(error); });
             }
 
-            // Показуємо «Книгу» та «Оцінку» лише для відповідних типів публікацій.
             const form = document.getElementById("post-form");
             function syncFields() {
                 const checked = form.querySelector("input[name='post_type']:checked");

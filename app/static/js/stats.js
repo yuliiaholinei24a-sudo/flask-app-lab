@@ -1,5 +1,3 @@
-/* Графіки статистики читання (Chart.js). Одна серія на графік — одна коричнева гама,
- * без легенди; сітка приглушена; підказка при наведенні; дані дубльовані таблицею. */
 (function () {
     "use strict";
     const source = document.getElementById("reading-stats");
@@ -31,7 +29,7 @@
     const bar = {
         backgroundColor: BROWN,
         hoverBackgroundColor: RUST,
-        borderRadius: 4,          // заокруглений лише кінець стовпчика (borderSkipped = start)
+        borderRadius: 4,
         maxBarThickness: 28,
     };
     const countAxis = { beginAtZero: true, ticks: { precision: 0 }, grid: { color: GRID }, border: { display: false } };

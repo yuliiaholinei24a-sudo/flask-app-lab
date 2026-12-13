@@ -31,7 +31,6 @@ def index():
         form=FlaskForm(),
     )
 
-    # Показані сповіщення вважаються прочитаними.
     if unread_ids:
         db.session.execute(
             db.update(Notification).where(Notification.id.in_(unread_ids)).values(is_read=True)

@@ -23,7 +23,6 @@ class PostTests(unittest.TestCase):
         db.drop_all()
         self.context.pop()
 
-    # ---------- helpers ----------
 
     def create_user(self, username, email, password="secret123", role=None):
         user = User(username=username, email=email, password="")
@@ -70,7 +69,6 @@ class PostTests(unittest.TestCase):
 
         return post.id
 
-    # ---------- create ----------
 
     def test_create_requires_login(self):
         for method in (self.client.get, self.client.post):
@@ -121,7 +119,6 @@ class PostTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIsNone(db.session.scalar(db.select(Post)))
 
-    # ---------- read ----------
 
     def test_list_filters_and_sorts(self):
         self.add_post(title="Старий пост", posted=datetime(2026, 1, 1))
@@ -168,7 +165,6 @@ class PostTests(unittest.TestCase):
         self.login(self.admin)
         self.assertEqual(self.client.get(f"/post/{post_id}").status_code, 200)
 
-    # ---------- update ----------
 
     def test_update_prefills_form(self):
         post_id = self.add_post(is_active=False)
@@ -250,7 +246,6 @@ class PostTests(unittest.TestCase):
         db.session.expire_all()
         self.assertEqual(db.session.get(Post, post_id).title, "Початковий пост")
 
-    # ---------- delete ----------
 
     def test_delete_post_by_author(self):
         post_id = self.add_post()
@@ -304,7 +299,6 @@ class PostTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIsNotNone(db.session.get(Post, post_id))
 
-    # ---------- errors ----------
 
     def test_404(self):
         self.login(self.author)

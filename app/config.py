@@ -26,14 +26,12 @@ class Config:
     BABEL_DEFAULT_LOCALE = "uk"
 
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-    LOG_DIR = os.getenv("LOG_DIR")  # за замовчуванням instance/logs
+    LOG_DIR = os.getenv("LOG_DIR")
 
-    # Обмеження частоти запитів (Flask-Limiter). Для кількох процесів — redis://...
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
     BABEL_DEFAULT_TIMEZONE = "Europe/Kyiv"
 
-    # Пошта: усі параметри — зі змінних середовища (.env). Без MAIL_SERVER листи лише логуються.
     MAIL_SERVER = os.getenv("MAIL_SERVER", "")
     MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
     MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"

@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from app import db
-from app.users.models import User  # noqa: F401  (зворотна сумісність імпортів)
+from app.users.models import User
 
 
 def utc_now():
@@ -35,7 +35,6 @@ POST_TYPES = {
     POST_DISCUSSION: "Обговорення",
 }
 
-# Типи постів, що обов'язково стосуються конкретної книги.
 BOOK_REQUIRED_TYPES = {POST_REVIEW, POST_QUOTE}
 
 
@@ -47,7 +46,6 @@ post_tags = Table(
 )
 
 
-# Many-to-Many: лайки (хто вподобав який пост).
 post_likes = Table(
     "post_likes",
     db.Model.metadata,
@@ -88,7 +86,6 @@ class Post(db.Model):
 
     title: Mapped[str] = mapped_column(String(150), nullable=False)
 
-    # Санітизований HTML із візуального редактора (див. app/text.py).
     content: Mapped[str] = mapped_column(Text, nullable=False)
 
     posted: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False)
@@ -124,7 +121,7 @@ class Post(db.Model):
         ForeignKey("books.id", ondelete="SET NULL"),
         index=True,
     )
-    book: Mapped[Optional["Book"]] = relationship(back_populates="posts")  # noqa: F821
+    book: Mapped[Optional["Book"]] = relationship(back_populates="posts")
 
     tags: Mapped[list["Tag"]] = relationship(
         secondary=post_tags,
@@ -171,7 +168,6 @@ class Post(db.Model):
 
 
 class Comment(db.Model):
-    """Коментар до поста. Відповіді мають parent_id (один рівень вкладеності)."""
 
     __tablename__ = "comments"
 
@@ -211,7 +207,6 @@ class Comment(db.Model):
         )
 
     def can_be_deleted_by(self, user) -> bool:
-        """Видалити може автор коментаря, автор поста (модерація своїх обговорень) або адмін."""
         if user is None or not user.is_authenticated or self.is_deleted:
             return False
         return user.is_admin or user.id in (self.user_id, self.post.user_id)
@@ -220,7 +215,6 @@ class Comment(db.Model):
         return f"<Comment {self.id} on post {self.post_id}>"
 
 
-# Лічильники як корельовані підзапити — завантажуються разом із постом без N+1.
 Post.likes_count = column_property(
     select(func.count(post_likes.c.user_id))
     .where(post_likes.c.post_id == Post.id)

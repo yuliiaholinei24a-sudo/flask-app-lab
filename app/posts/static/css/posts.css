@@ -26,7 +26,6 @@
     color: var(--cozy-rust);
 }
 
-/* ---------- візуальна частина картки ---------- */
 .post-visual-link {
     display: block;
     text-decoration: none;
@@ -91,7 +90,6 @@
     color: rgba(104, 75, 53, 0.55);
 }
 
-/* ---------- тексти ---------- */
 .post-book-line {
     color: var(--cozy-muted);
     font-size: 14px;
@@ -118,7 +116,6 @@
     padding-left: 12px;
 }
 
-/* ---------- бейджі типу ---------- */
 .badge-type {
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -143,7 +140,6 @@
     border-color: #d3d9bd;
 }
 
-/* ---------- зірки ---------- */
 .stars {
     letter-spacing: 1px;
     font-size: 15px;
@@ -162,7 +158,6 @@
     color: #e2d6c6;
 }
 
-/* ---------- сторінка поста ---------- */
 .post-detail {
     max-width: 850px;
 }
@@ -245,7 +240,6 @@
     color: var(--cozy-rust);
 }
 
-/* ---------- форма ---------- */
 .type-switch {
     display: flex;
     flex-wrap: wrap;

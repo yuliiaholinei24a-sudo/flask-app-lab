@@ -43,7 +43,6 @@ class BookTestCase(unittest.TestCase):
         self.context.pop()
         self.temp_dir.cleanup()
 
-    # ---------- helpers ----------
 
     def create_user(self, username, email, role=None):
         user = User(username=username, email=email, password="")
@@ -85,7 +84,6 @@ class BookTestCase(unittest.TestCase):
         folder = Path(self.temp_dir.name) / "covers"
         return list(folder.iterdir()) if folder.exists() else []
 
-    # ---------- list / detail ----------
 
     def test_list_shows_books(self):
         self.add_book()
@@ -152,7 +150,6 @@ class BookTestCase(unittest.TestCase):
         self.add_book()
         self.assertEqual(self.client.get("/books/?page=50").status_code, 200)
 
-    # ---------- add ----------
 
     def test_add_requires_login(self):
         response = self.client.post("/books/add", data=self.form_data())
@@ -222,7 +219,6 @@ class BookTestCase(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIsNone(db.session.scalar(db.select(Book)))
 
-    # ---------- edit ----------
 
     def test_owner_can_edit_and_replace_cover(self):
         self.login(self.owner)
@@ -268,7 +264,6 @@ class BookTestCase(unittest.TestCase):
         db.session.expire_all()
         self.assertEqual(db.session.get(Book, book_id).title, "Від адміна")
 
-    # ---------- delete ----------
 
     def test_delete_only_for_admin(self):
         book_id = self.add_book()
@@ -309,7 +304,6 @@ class BookTestCase(unittest.TestCase):
         self.assertEqual(self.client.post(f"/books/{book_id}/delete").status_code, 400)
         self.assertIsNotNone(db.session.get(Book, book_id))
 
-    # ---------- роздача завантажених файлів ----------
 
     def test_uploaded_cover_is_served(self):
         self.login(self.owner)
@@ -333,7 +327,6 @@ class BookTestCase(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 404)
 
-    # ---------- integrity / cli ----------
 
     def test_deleting_user_keeps_book(self):
         book_id = self.add_book()

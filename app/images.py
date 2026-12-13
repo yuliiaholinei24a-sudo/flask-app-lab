@@ -1,10 +1,3 @@
-"""Безпечне збереження зображень, завантажених користувачами.
-
-Кожен файл відкривається через Pillow: якщо це не справжнє зображення
-(наприклад, перейменований .exe чи HTML), він відхиляється. Зображення
-перезберігається заново, тому вбудовані метадані (EXIF, GPS) і будь-який
-«зайвий» вміст файлу відкидаються, а розмір зменшується до max_size.
-"""
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,7 +8,6 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 ALLOWED_EXTENSIONS = ("jpg", "jpeg", "png", "webp")
 MAX_FILE_SIZE = 5 * 1024 * 1024
 
-# Формат, який визначив Pillow -> розширення збереженого файлу.
 FORMAT_EXTENSIONS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 
 
@@ -30,7 +22,6 @@ def upload_dir(subfolder: str) -> Path:
 
 
 def save_image(file, subfolder: str, max_size=(800, 800), square=False):
-    """Зберігає FileStorage у UPLOAD_FOLDER/subfolder; повертає ім'я файлу або None."""
     if file is None or not getattr(file, "filename", ""):
         return None
 
@@ -51,7 +42,6 @@ def save_image(file, subfolder: str, max_size=(800, 800), square=False):
 
         image = ImageOps.exif_transpose(image)
         if square:
-            # Аватари: обрізаємо по центру до квадрата.
             image = ImageOps.fit(image, max_size)
         else:
             image.thumbnail(max_size)

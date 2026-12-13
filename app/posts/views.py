@@ -21,10 +21,7 @@ POSTS_PER_PAGE = 9
 POSTS_FOLDER = "posts"
 
 
-# ---------- helpers ----------
-
 def resolve_tags(names):
-    """Повертає об'єкти Tag для імен; відсутні теги створює."""
     tags = []
     for name in names:
         tag = db.session.scalar(db.select(Tag).where(func.lower(Tag.name) == name))
@@ -47,7 +44,6 @@ def fill_post_from_form(post, form):
 
 
 def store_uploaded_image(form):
-    """Зберігає зображення з форми. Повертає (ім'я файлу | None, чи успішно)."""
     try:
         return save_image(form.image.data, POSTS_FOLDER, max_size=(1200, 1200)), True
     except ImageUploadError as error:
@@ -63,8 +59,6 @@ def feed_query():
     )
 
 
-# ---------- views ----------
-
 @post_bp.route("")
 def all_posts():
     query = request.args.get("q", "").strip()
@@ -77,7 +71,6 @@ def all_posts():
     if scope == "following":
         if not current_user.is_authenticated:
             return current_app.login_manager.unauthorized()
-        # Персоналізована стрічка: пости тих, на кого підписаний, і власні.
         followed_ids = db.select(follows.c.followed_id).where(follows.c.follower_id == current_user.id)
         stmt = stmt.where(or_(Post.user_id.in_(followed_ids), Post.user_id == current_user.id))
     else:
@@ -152,7 +145,6 @@ def create_post():
 def detail_post(id):
     post = db.get_or_404(Post, id)
 
-    # Чернетку бачать лише автор та адміністратор.
     if not post.is_active and not post.can_be_edited_by(current_user):
         abort(404)
 

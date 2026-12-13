@@ -1,4 +1,3 @@
-"""Соціальні функції: профілі, підписки, персональна стрічка, лайки, коментарі (REST API)."""
 import io
 import tempfile
 import unittest
@@ -38,7 +37,6 @@ class SocialTestCase(unittest.TestCase):
         self.context.pop()
         self.temp_dir.cleanup()
 
-    # ---------- helpers ----------
 
     def create_user(self, username, role=None):
         user = User(username=username, email=f"{username}@example.com", password="")
@@ -198,7 +196,7 @@ class FollowTests(SocialTestCase):
 
         html = self.client.get("/post?scope=following").get_data(as_text=True)
         self.assertIn("Пост Богдана", html)
-        self.assertIn("Пост Анни", html)       # власні пости теж у стрічці
+        self.assertIn("Пост Анни", html)
         self.assertNotIn("Пост Віри", html)
 
         html = self.client.get("/post").get_data(as_text=True)
@@ -234,7 +232,7 @@ class LikeTests(SocialTestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json(), {"post_id": self.anna_post.id, "liked": True, "likes_count": 1})
 
-        self.assertEqual(self.api("post", url).get_json()["likes_count"], 1)  # ідемпотентно
+        self.assertEqual(self.api("post", url).get_json()["likes_count"], 1)
 
         self.login(self.vira)
         self.assertEqual(self.api("post", url).get_json()["likes_count"], 2)
@@ -321,7 +319,6 @@ class CommentTests(SocialTestCase):
         self.login(self.bohdan)
         data = self.add("<img src=x onerror=alert(1)>").get_json()
 
-        # API повертає текст як є; на сторінці він вставляється через textContent.
         self.assertEqual(data["content"], "<img src=x onerror=alert(1)>")
 
     def test_replies_are_one_level_deep(self):
@@ -357,7 +354,7 @@ class CommentTests(SocialTestCase):
         self.assertEqual(response.get_json()["content"], "Стало")
         self.assertTrue(response.get_json()["edited"])
 
-        self.login(self.admin)  # навіть адмін не редагує чужі слова
+        self.login(self.admin)
         response = self.api("patch", f"/api/v1/comments/{comment['id']}", {"content": "Хак"})
         self.assertEqual(response.status_code, 403)
 
@@ -370,10 +367,10 @@ class CommentTests(SocialTestCase):
         self.login(self.vira)
         self.assertEqual(self.api("delete", f"/api/v1/comments/{first['id']}").status_code, 403)
 
-        self.login(self.bohdan)   # автор коментаря
+        self.login(self.bohdan)
         self.assertEqual(self.api("delete", f"/api/v1/comments/{first['id']}").status_code, 204)
 
-        self.login(self.anna)     # автор поста модерує свої обговорення
+        self.login(self.anna)
         self.assertEqual(self.api("delete", f"/api/v1/comments/{second['id']}").status_code, 204)
 
         self.login(self.admin)
@@ -396,7 +393,6 @@ class CommentTests(SocialTestCase):
         self.assertIsNone(listing["comments"][0]["author"])
         self.assertEqual(listing["count"], 1)
 
-        # Остання відповідь видалена — прибирається і «порожній» корінь.
         self.login(self.vira)
         self.api("delete", f"/api/v1/comments/{reply['id']}")
         self.assertEqual(self.client.get(self.url()).get_json()["comments"], [])

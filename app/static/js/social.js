@@ -1,7 +1,3 @@
-/* Асинхронна взаємодія з REST API (/api/v1): лайки, підписки, коментарі.
- * Увесь текст від користувачів вставляється через textContent — HTML ніколи
- * не інтерпретується (захист від XSS на клієнті).
- */
 (function () {
     "use strict";
 
@@ -29,8 +25,6 @@
         return data;
     }
 
-    /* ---------- лайки ---------- */
-
     document.addEventListener("click", async (event) => {
         const button = event.target.closest("[data-like-url]");
         if (!button || button.disabled) return;
@@ -45,7 +39,7 @@
             button.querySelector("[data-like-count]").textContent = data.likes_count;
             if (data.liked) {
                 button.classList.remove("pop");
-                void button.offsetWidth;  // перезапуск анімації
+                void button.offsetWidth;
                 button.classList.add("pop");
             }
         } catch (error) {
@@ -54,8 +48,6 @@
             button.disabled = false;
         }
     });
-
-    /* ---------- підписки ---------- */
 
     document.addEventListener("click", async (event) => {
         const button = event.target.closest("[data-follow-url]");
@@ -80,8 +72,6 @@
             button.disabled = false;
         }
     });
-
-    /* ---------- книжкові полиці ---------- */
 
     document.addEventListener("click", async (event) => {
         const widget = event.target.closest("[data-shelf-url]");
@@ -113,8 +103,6 @@
         }
     });
 
-    /* ---------- спойлери ---------- */
-
     document.querySelectorAll(".rich-text .spoiler").forEach((spoiler) => {
         spoiler.setAttribute("role", "button");
         spoiler.setAttribute("tabindex", "0");
@@ -130,8 +118,6 @@
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); }
         });
     });
-
-    /* ---------- коментарі ---------- */
 
     const section = document.getElementById("comments");
     if (!section) return;
@@ -231,7 +217,6 @@
         box.hidden = !message;
     }
 
-    /** Невелика форма (відповідь або редагування) усередині коментаря. */
     function inlineForm({ initial = "", placeholder = "", submitLabel, onSubmit }) {
         const form = document.createElement("form");
         form.className = "comment-inline-form";

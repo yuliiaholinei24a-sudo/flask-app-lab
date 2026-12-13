@@ -22,7 +22,6 @@ def user_loader(user_id):
     return db.session.get(User, int(user_id))
 
 
-# Self-referential Many-to-Many: хто на кого підписаний.
 follows = Table(
     "follows",
     db.Model.metadata,
@@ -55,29 +54,28 @@ class User(db.Model, UserMixin):
         nullable=False,
     )
 
-    # One-to-One: розширений профіль.
     profile: Mapped[Optional["Profile"]] = relationship(
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
     )
 
-    posts: Mapped[list["Post"]] = relationship(  # noqa: F821
+    posts: Mapped[list["Post"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
     )
 
-    comments: Mapped[list["Comment"]] = relationship(  # noqa: F821
+    comments: Mapped[list["Comment"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
     )
 
-    liked_posts: Mapped[list["Post"]] = relationship(  # noqa: F821
+    liked_posts: Mapped[list["Post"]] = relationship(
         secondary="post_likes",
         back_populates="likers",
     )
 
-    added_books: Mapped[list["Book"]] = relationship(  # noqa: F821
+    added_books: Mapped[list["Book"]] = relationship(
         back_populates="added_by",
     )
 
@@ -94,7 +92,6 @@ class User(db.Model, UserMixin):
         back_populates="following",
     )
 
-    # ---------- ролі / пароль ----------
 
     @property
     def is_admin(self) -> bool:
@@ -106,7 +103,6 @@ class User(db.Model, UserMixin):
     def check_password(self, raw_password: str) -> bool:
         return bcrypt.check_password_hash(self.password, raw_password)
 
-    # ---------- профіль ----------
 
     @property
     def display_name(self) -> str:
@@ -131,7 +127,6 @@ class User(db.Model, UserMixin):
             self.profile = Profile()
         return self.profile
 
-    # ---------- підписки ----------
 
     def is_following(self, user) -> bool:
         if user is None or user.id is None:
@@ -144,7 +139,6 @@ class User(db.Model, UserMixin):
         ).first() is not None
 
     def follow(self, user) -> bool:
-        """Повертає True, якщо підписка створена (False — вже існувала)."""
         if user.id == self.id:
             raise ValueError("Не можна підписатися на себе.")
         if self.is_following(user):
@@ -187,7 +181,7 @@ class Profile(db.Model):
     display_name: Mapped[Optional[str]] = mapped_column(String(60))
     bio: Mapped[Optional[str]] = mapped_column(Text)
     avatar: Mapped[Optional[str]] = mapped_column(String(64))
-    reading_goal: Mapped[Optional[int]] = mapped_column(Integer)  # книг на рік
+    reading_goal: Mapped[Optional[int]] = mapped_column(Integer)
     email_notifications: Mapped[bool] = mapped_column(
         default=True, server_default=db.true(), nullable=False,
     )
@@ -196,7 +190,7 @@ class Profile(db.Model):
     )
 
     user: Mapped["User"] = relationship(back_populates="profile")
-    favorite_genre: Mapped[Optional["Genre"]] = relationship()  # noqa: F821
+    favorite_genre: Mapped[Optional["Genre"]] = relationship()
 
     def __repr__(self):
         return f"<Profile of user {self.user_id}>"

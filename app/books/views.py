@@ -22,7 +22,6 @@ def book_list():
     stmt = db.select(Book).order_by(Book.title, Book.id)
 
     if query:
-        # Параметризований запит SQLAlchemy — захист від SQL-ін'єкцій.
         pattern = f"%{query}%"
         stmt = stmt.where(or_(Book.title.ilike(pattern), Book.author.ilike(pattern)))
 

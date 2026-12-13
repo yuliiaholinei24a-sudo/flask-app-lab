@@ -1,4 +1,3 @@
-"""Прості рекомендації на основі даних застосунку (без зовнішніх сервісів)."""
 from sqlalchemy import func
 
 from app import db
@@ -8,7 +7,6 @@ from app.users.models import User, follows
 
 
 def _book_popularity():
-    """Підзапити: кількість читачів на полицях і середня оцінка рецензій."""
     readers = (
         db.select(ShelfEntry.book_id, func.count().label("readers"))
         .group_by(ShelfEntry.book_id).subquery()
@@ -35,13 +33,11 @@ def _ranked(stmt):
 
 
 def similar_books(book, limit=4):
-    """Книги того ж жанру, найпопулярніші першими."""
     stmt = db.select(Book).where(Book.genre_id == book.genre_id, Book.id != book.id)
     return db.session.scalars(_ranked(stmt).limit(limit)).all()
 
 
 def recommended_books(user, limit=6):
-    """Жанри, які людина читає (+ улюблений), мінус книги, що вже на її полицях."""
     genre_ids = set(db.session.scalars(
         db.select(Book.genre_id).join(ShelfEntry, ShelfEntry.book_id == Book.id)
         .where(ShelfEntry.user_id == user.id, ShelfEntry.status.in_([SHELF_READ, SHELF_READING]))
@@ -55,13 +51,12 @@ def recommended_books(user, limit=6):
         stmt = stmt.where(Book.genre_id.in_(genre_ids))
 
     books = db.session.scalars(_ranked(stmt).limit(limit)).all()
-    if not books and genre_ids:  # у улюблених жанрах усе прочитано — беремо загальний топ
+    if not books and genre_ids:
         books = db.session.scalars(_ranked(db.select(Book).where(Book.id.not_in(on_shelves))).limit(limit)).all()
     return books
 
 
 def suggested_people(user, limit=3):
-    """«Друзі друзів»: на кого підписані ті, на кого підписаний користувач."""
     mine = db.select(follows.c.followed_id).where(follows.c.follower_id == user.id)
     second = follows.alias("second")
 
@@ -75,7 +70,7 @@ def suggested_people(user, limit=3):
     )
     people = [row.User for row in db.session.execute(stmt)]
 
-    if len(people) < limit:  # доповнюємо найпопулярнішими
+    if len(people) < limit:
         exclude = {user.id, *(p.id for p in people)}
         popular = (
             db.select(User)

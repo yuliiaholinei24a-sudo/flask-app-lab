@@ -1,4 +1,3 @@
-"""Статистика читання користувача (для графіків Chart.js у профілі)."""
 from datetime import datetime
 
 from app import db

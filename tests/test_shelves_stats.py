@@ -1,4 +1,3 @@
-"""Книжкові полиці, спойлери, статистика читання та рекомендації."""
 import json
 import re
 import unittest
@@ -147,7 +146,7 @@ class ProfileShelvesAndStatsTests(BaseCase):
         self.shelve(self.anna, "Піранезі", "read", finished=datetime(2026, 1, 10))
         self.shelve(self.anna, "Хоббіт", "read", finished=datetime(2026, 1, 20))
         self.shelve(self.anna, "Ребекка", "read", finished=datetime(2026, 3, 5))
-        self.shelve(self.anna, "Таємна історія", "read", finished=datetime(2025, 12, 31))  # інший рік
+        self.shelve(self.anna, "Таємна історія", "read", finished=datetime(2025, 12, 31))
         self.shelve(self.anna, "Земномор'я", "reading")
 
         stats = reading_stats(self.anna, year=2026)
@@ -235,8 +234,8 @@ class RecommendationTests(BaseCase):
         people = suggested_people(self.anna, limit=2)
         self.assertEqual(people[0].username, "vira")
         self.assertNotIn(self.anna, people)
-        self.assertNotIn(self.bohdan, people)          # уже підписана
-        self.assertIn(taras, people)                    # доповнення популярними
+        self.assertNotIn(self.bohdan, people)
+        self.assertIn(taras, people)
 
         self.login(self.anna)
         self.assertIn("Кого почитати", self.client.get("/users/list").get_data(as_text=True))

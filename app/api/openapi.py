@@ -1,4 +1,3 @@
-"""Специфікація OpenAPI 3 для /api/v1 та сторінка Swagger UI (/api/docs)."""
 from flask import jsonify, render_template_string, url_for
 
 from . import api_bp
@@ -207,7 +206,6 @@ SWAGGER_PAGE = """<!DOCTYPE html>
     SwaggerUIBundle({
       url: "{{ spec_url }}",
       dom_id: "#swagger",
-      // Сесійна cookie надсилається автоматично; CSRF-токен підставляємо самі.
       requestInterceptor: (req) => { req.headers["X-CSRFToken"] = "{{ csrf_token() }}"; return req; },
     });
   </script>

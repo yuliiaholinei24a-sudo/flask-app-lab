@@ -1,4 +1,3 @@
-"""Єдина точка створення сповіщень: внутрішніх і email."""
 from flask import g
 
 from app import db
@@ -6,7 +5,7 @@ from app.email import send_email
 
 from .models import KIND_COMMENT, KIND_FOLLOW, KIND_REPLY, Notification
 
-EMAIL_KINDS = {KIND_FOLLOW, KIND_COMMENT, KIND_REPLY}   # лайки — лише всередині сайту
+EMAIL_KINDS = {KIND_FOLLOW, KIND_COMMENT, KIND_REPLY}
 EMAIL_SUBJECTS = {
     KIND_FOLLOW: "у вас новий підписник",
     KIND_COMMENT: "новий коментар до вашої публікації",
@@ -15,7 +14,6 @@ EMAIL_SUBJECTS = {
 
 
 def notify(recipient, actor, kind, post=None, comment=None):
-    """Створює сповіщення (без commit). Email ставиться в чергу до send_pending_emails()."""
     if recipient is None or actor is None or recipient.id == actor.id:
         return None
 
@@ -31,7 +29,6 @@ def notify(recipient, actor, kind, post=None, comment=None):
 
 
 def retract(recipient, actor, kind, post=None):
-    """Прибирає ще не прочитане сповіщення (наприклад, після «unlike» чи відписки)."""
     if recipient is None or actor is None or recipient.id == actor.id:
         return
     stmt = db.delete(Notification).where(
@@ -46,7 +43,6 @@ def retract(recipient, actor, kind, post=None):
 
 
 def send_pending_emails():
-    """Викликати після успішного commit — листи йдуть лише про збережені події."""
     for notification in g.pop("pending_notification_emails", []):
         send_email(
             notification.recipient.email,

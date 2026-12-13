@@ -165,7 +165,7 @@ class FlaskUserTestCase(unittest.TestCase):
         self.assertIn("Читачі", html)
         self.assertIn("@user1", html)
         self.assertIn("@user2", html)
-        self.assertNotIn("user2@ex.com", html)  # email — приватні дані
+        self.assertNotIn("user2@ex.com", html)
 
     def test_logout(self):
         self.create_user(username="oscar", email="oscar@gmail.com", password="mypassword")

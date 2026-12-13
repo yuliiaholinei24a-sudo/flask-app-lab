@@ -69,14 +69,12 @@ def create_comment(post_id):
         if parent is None or parent.post_id != post.id:
             return error_response(422, "Коментар, на який ви відповідаєте, не знайдено.", field="parent_id")
         replied_to = parent
-        # Один рівень вкладеності: відповідь на відповідь чіпляємо до кореневого коментаря.
         if parent.parent_id is not None:
             parent = parent.parent
 
     comment = Comment(content=content, post=post, user=current_user, parent=parent)
     db.session.add(comment)
 
-    # Сповіщення: автору коментаря, на який відповіли, і автору поста (без дублів).
     notified = set()
     if parent is not None and not replied_to.is_deleted:
         notify(replied_to.user, current_user, KIND_REPLY, post=post, comment=comment)
@@ -125,12 +123,10 @@ def delete_comment(comment_id):
     parent = comment.parent
 
     if comment.replies:
-        # Є відповіді — зберігаємо гілку обговорення, але прибираємо вміст.
         comment.is_deleted = True
         comment.content = ""
     else:
         db.session.delete(comment)
-        # Якщо це була остання відповідь під уже видаленим коментарем — прибираємо і його.
         if parent is not None and parent.is_deleted and len(parent.replies) <= 1:
             db.session.delete(parent)
 

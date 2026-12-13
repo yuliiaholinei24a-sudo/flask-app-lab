@@ -1,4 +1,3 @@
-"""Документація API (OpenAPI/Swagger), обмеження частоти запитів, обробка помилок і логування."""
 import logging
 import re
 import unittest
@@ -44,7 +43,6 @@ class OpenApiTests(unittest.TestCase):
 
 class RateLimitTests(unittest.TestCase):
     def setUp(self):
-        # Ліміти мають бути увімкнені вже під час init_app (тоді створюється сховище).
         TestingConfig.RATELIMIT_ENABLED = True
         self.app = create_app("testing")
         limiter.reset()
@@ -68,7 +66,7 @@ class RateLimitTests(unittest.TestCase):
 
         self.assertEqual(statuses[:10], [200] * 10)
         self.assertEqual(statuses[10], 429)
-        self.assertEqual(self.client.get("/users/login").status_code, 200)  # GET не обмежується
+        self.assertEqual(self.client.get("/users/login").status_code, 200)
 
     def test_api_limit_returns_json(self):
         user = User(username="spammer", email="s@example.com", password="")
@@ -107,7 +105,7 @@ class ErrorHandlingTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 500)
         self.assertIn("Щось пішло не так", response.get_data(as_text=True))
-        self.assertNotIn("тестова помилка", response.get_data(as_text=True))  # деталі не світимо
+        self.assertNotIn("тестова помилка", response.get_data(as_text=True))
         self.assertTrue(any("Unhandled error" in line for line in logs.output))
 
 

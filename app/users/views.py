@@ -29,7 +29,6 @@ COOKIE_PREFIX = "lab4_"
 
 
 def is_safe_redirect(target):
-    """Дозволяє лише відносні шляхи в межах сайту (захист від open redirect)."""
     if not target:
         return False
     parsed = urlsplit(target)
@@ -85,7 +84,7 @@ def register():
 
 
 @user_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("10 per minute", methods=["POST"])  # захист від перебору паролів
+@limiter.limit("10 per minute", methods=["POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("users.account"))

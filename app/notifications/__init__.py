@@ -7,4 +7,4 @@ notifications_bp = Blueprint(
     template_folder="templates",
 )
 
-from . import models, views  # noqa: E402,F401
+from . import models, views

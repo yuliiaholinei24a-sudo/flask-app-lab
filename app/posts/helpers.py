@@ -6,7 +6,6 @@ from .models import post_likes
 
 
 def liked_post_ids(posts) -> set[int]:
-    """Які з переданих постів вподобав поточний користувач — одним запитом."""
     if not current_user.is_authenticated or not posts:
         return set()
 

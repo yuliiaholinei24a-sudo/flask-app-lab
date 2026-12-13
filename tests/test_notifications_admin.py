@@ -1,4 +1,3 @@
-"""Внутрішні сповіщення, email-сповіщення та адміністративна панель."""
 import unittest
 from datetime import datetime
 
@@ -201,7 +200,7 @@ class AdminTests(BaseCase):
 
         self.assertIn("Пост Анни", self.client.get("/admin/post/").get_data(as_text=True))
         self.assertIn("Коментар для модерації", self.client.get("/admin/comment/").get_data(as_text=True))
-        self.assertNotIn("$2b$", self.client.get("/admin/user/").get_data(as_text=True))  # без хешів паролів
+        self.assertNotIn("$2b$", self.client.get("/admin/user/").get_data(as_text=True))
 
     def test_admin_link_only_for_admins(self):
         self.login(self.bohdan)

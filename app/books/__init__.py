@@ -9,4 +9,4 @@ book_bp = Blueprint(
 
 COVERS_FOLDER = "covers"
 
-from . import models, views, commands  # noqa: E402,F401
+from . import models, views, commands

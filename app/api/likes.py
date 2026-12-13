@@ -33,7 +33,7 @@ def like_post(post_id):
     post = get_visible_post(post_id)
 
     if current_user in post.likers:
-        return like_state(post)  # повторний лайк — ідемпотентно
+        return like_state(post)
 
     post.likers.append(current_user)
     notify(post.user, current_user, KIND_LIKE, post=post)

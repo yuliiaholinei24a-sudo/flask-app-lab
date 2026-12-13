@@ -1,4 +1,3 @@
-{# Пагінація з урахуванням поточних GET-параметрів (пошук, фільтри). #}
 {% macro render_pagination(pagination, label="Сторінки") %}
     {% if pagination.pages > 1 %}
         <nav aria-label="{{ label }}" class="mt-4">

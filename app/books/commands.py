@@ -53,9 +53,8 @@ DEMO_BOOKS = [
 ]
 
 
-@book_bp.cli.command("seed")
+@book_bp.cli.command("seed", help="Додати базові жанри та демонстраційні книги.")
 def seed():
-    """Додати базові жанри та демонстраційні книги (повторний запуск безпечний)."""
     genres = {}
     for name, slug in GENRES:
         genre = db.session.scalar(db.select(Genre).where(Genre.slug == slug))

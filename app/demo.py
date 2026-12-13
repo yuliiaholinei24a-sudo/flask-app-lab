@@ -1,7 +1,3 @@
-"""`flask demo seed` — живі демо-дані для презентації (читачі, рецензії, коментарі, полиці).
-
-Запускати на окремій демо-базі:  DATABASE_URL=sqlite:///demo.sqlite
-"""
 import os
 from datetime import datetime, timedelta
 
@@ -22,7 +18,6 @@ BOOKS = [
 ]
 
 USERS = [
-    # username, ім'я, біо, жанр, ціль, адмін
     ("bookworm", "Юля Книжкова", "Читаю під пледом з какао. Люблю атмосферні романи та осінь.", "fantasy", 12, True),
     ("olia_reads", "Оля", "Детективи, класика й дуже багато чаю.", "detective", 20, False),
     ("taras", "Тарас", "Нон-фікшн та наукова фантастика. Іноді — фентезі.", "sci-fi", 15, False),
@@ -33,7 +28,6 @@ FOLLOWS = [("bookworm", "olia_reads"), ("olia_reads", "bookworm"), ("taras", "bo
            ("maria_books", "olia_reads"), ("olia_reads", "maria_books"), ("taras", "maria_books")]
 
 POSTS = [
-    # автор, тип, книга, оцінка, заголовок, текст, теги, днів тому
     ("bookworm", "review", "Піранезі", 5, "Дім, у якому хочеться залишитися",
      "<p>Повільна, <strong>тиха</strong> і дивовижно тепла книга. Читала під пледом з какао — ідеально.</p>"
      "<h3>Що сподобалось</h3><ul><li>атмосфера Дому</li><li>щоденниковий формат</li></ul>"
@@ -51,7 +45,6 @@ POSTS = [
 ]
 
 COMMENTS = [
-    # пост, автор, текст, відповідь на (індекс у списку або None)
     (0, "olia_reads", "Теж її обожнюю! Особливо сцени з припливами.", None),
     (0, "bookworm", "Так! Хочеться перечитати взимку.", 0),
     (0, "taras", "Додав собі в список, дякую за рецензію.", None),
@@ -64,7 +57,6 @@ LIKES = [("olia_reads", 0), ("taras", 0), ("maria_books", 0), ("bookworm", 1), (
          ("bookworm", 3), ("bookworm", 4), ("taras", 4), ("olia_reads", 5)]
 
 SHELVES = [
-    # користувач, книга, полиця, місяць прочитання (поточного року)
     ("bookworm", "Піранезі", "read", 1), ("bookworm", "Хоббіт", "read", 2), ("bookworm", "Ребекка", "read", 2),
     ("bookworm", "Дюна", "read", 5), ("bookworm", "Вбивство в «Східному експресі»", "read", 8),
     ("bookworm", "Таємна історія", "read", 10), ("bookworm", "Bunny", "read", 11),
@@ -75,11 +67,10 @@ SHELVES = [
 ]
 
 
-@demo_cli.command("seed")
+@demo_cli.command("seed", help="Наповнити базу демо-даними (повторний запуск нічого не дублює).")
 @click.option("--password", default="demo12345", show_default=True, help="Пароль для всіх демо-акаунтів.")
 @click.option("--force", is_flag=True, help="Дозволити запуск при APP_ENV=production.")
 def seed(password, force):
-    """Наповнити базу демо-даними (повторний запуск нічого не дублює)."""
     from flask import g
 
     from app.books.commands import seed as seed_books
@@ -164,7 +155,7 @@ def seed(password, force):
             entry.finished_at = datetime(year, month, 15)
         db.session.add(entry)
 
-    g.pop("pending_notification_emails", None)  # демо-дані не розсилають листи
+    g.pop("pending_notification_emails", None)
     db.session.commit()
 
     click.echo(f"Готово: {len(users)} читачі, {len(posts)} публікацій, {len(comments)} коментарів.")

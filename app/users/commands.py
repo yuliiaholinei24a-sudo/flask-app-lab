@@ -6,11 +6,10 @@ from . import user_bp
 from .models import ROLES, User
 
 
-@user_bp.cli.command("set-role")
+@user_bp.cli.command("set-role", help="Змінити роль користувача: flask users set-role EMAIL admin|user")
 @click.argument("email")
 @click.argument("role", type=click.Choice(ROLES))
 def set_role(email, role):
-    """Змінити роль користувача: flask users set-role EMAIL admin|user"""
     user = db.session.scalar(db.select(User).where(User.email == email))
 
     if user is None:

@@ -1,4 +1,3 @@
-"""Типи публікацій, форматований вміст (XSS), хештеги, зображення, стрічка."""
 import io
 import tempfile
 import unittest
@@ -115,7 +114,6 @@ class PostContentTests(unittest.TestCase):
         db.session.commit()
         return post
 
-    # ---------- типи ----------
 
     def test_review_requires_book_and_rating(self):
         response = self.create(post_type="review")
@@ -164,7 +162,6 @@ class PostContentTests(unittest.TestCase):
         self.assertIn(f'<option selected value="{self.book.id}">', html)
         self.assertRegex(html, r'<input[^>]*checked[^>]*value="review"')
 
-    # ---------- XSS ----------
 
     def test_content_is_sanitized_on_save_and_render(self):
         self.create(content='<p>Добра книга</p><script>alert("xss")</script><img src=x onerror=alert(1)>')
@@ -193,7 +190,6 @@ class PostContentTests(unittest.TestCase):
         self.assertNotIn('<script>alert("t")', html)
         self.assertIn("&lt;script&gt;", html)
 
-    # ---------- хештеги ----------
 
     def test_tags_are_parsed_normalized_and_reused(self):
         db.session.add(Tag(name="Класика"))
@@ -219,7 +215,6 @@ class PostContentTests(unittest.TestCase):
         html = self.client.get(f"/post/{post.id}/update").get_data(as_text=True)
         self.assertIn("#осінь, #затишок", html)
 
-    # ---------- зображення ----------
 
     def posts_dir(self):
         folder = Path(self.temp_dir.name) / "posts"
@@ -279,7 +274,6 @@ class PostContentTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(db.session.scalar(db.select(Post)))
 
-    # ---------- стрічка ----------
 
     def test_feed_pagination(self):
         for i in range(11):
@@ -318,7 +312,6 @@ class PostContentTests(unittest.TestCase):
         self.make_post("Чернетка", is_active=False)
         self.assertNotIn("Чернетка", self.client.get("/post").get_data(as_text=True))
 
-    # ---------- сторінка книги ----------
 
     def test_book_page_shows_average_rating_and_posts(self):
         self.make_post("Чудово", post_type="review", rating=5, book_id=self.book.id)

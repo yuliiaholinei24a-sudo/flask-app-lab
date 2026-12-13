@@ -29,9 +29,6 @@ def _unicode_lower(value):
 
 @event.listens_for(Engine, "connect")
 def _sqlite_unicode_lower(dbapi_connection, connection_record):
-    """Вбудований LOWER() у SQLite працює лише з ASCII, тож пошук без
-    урахування регістру (ilike) не знаходив кирилицю. Замінюємо його на
-    Python-версію, що підтримує Unicode."""
     if isinstance(dbapi_connection, sqlite3.Connection):
         dbapi_connection.create_function("lower", 1, _unicode_lower, deterministic=True)
 
@@ -75,7 +72,6 @@ def create_app(config_name=None):
     login_manager.init_app(app)
     mail.init_app(app)
     limiter.init_app(app)
-    # Українська локаль (зокрема для вбудованого перекладу Flask-Admin).
     babel.init_app(app, locale_selector=lambda: app.config.get("BABEL_DEFAULT_LOCALE", "uk"))
 
     from .views import register_routes
@@ -112,16 +108,10 @@ def create_app(config_name=None):
 
     @app.route("/uploads/<path:filename>")
     def uploaded_file(filename):
-        """Файли користувачів (обкладинки, аватари, фото постів).
-
-        send_from_directory не дозволяє вийти за межі UPLOAD_FOLDER (../),
-        тож теку можна винести будь-куди через змінну середовища.
-        """
         return send_from_directory(app.config["UPLOAD_FOLDER"], filename, max_age=7 * 24 * 3600)
 
     @app.template_global()
     def url_with_page(page):
-        """URL поточної сторінки з іншим номером сторінки (зберігає пошук і фільтри)."""
         args = request.args.to_dict()
         args["page"] = page
         return url_for(request.endpoint, **(request.view_args or {}), **args)

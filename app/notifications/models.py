@@ -20,7 +20,6 @@ KINDS = (KIND_FOLLOW, KIND_LIKE, KIND_COMMENT, KIND_REPLY)
 
 
 class Notification(db.Model):
-    """Внутрішнє сповіщення: хтось (actor) щось зробив для recipient."""
 
     __tablename__ = "notifications"
 

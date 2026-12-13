@@ -17,7 +17,6 @@ def is_api_request():
 
 
 def api_login_required(view):
-    """Як login_required, але повертає 401 JSON замість редиректу на сторінку входу."""
     @wraps(view)
     def wrapper(*args, **kwargs):
         if not current_user.is_authenticated:
@@ -32,6 +31,5 @@ def handle_http_error(error):
 
 
 def json_body():
-    """Тіло запиту як dict (порожній dict, якщо JSON відсутній або некоректний)."""
     data = request.get_json(silent=True)
     return data if isinstance(data, dict) else {}

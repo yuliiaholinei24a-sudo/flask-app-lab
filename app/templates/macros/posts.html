@@ -15,7 +15,6 @@
     <span class="badge badge-type badge-type--{{ post.post_type }}">{{ post.type_label }}</span>
 {% endmacro %}
 
-{# Візуальна частина картки: фото поста → обкладинка книги → затишна заглушка #}
 {% macro post_visual(post, show_book=true) %}
     {% if post.image_path %}
         <img src="{{ url_for('uploaded_file', filename=post.image_path) }}" class="post-image"

@@ -1,7 +1,3 @@
-"""Журнал подій застосунку: файл з ротацією + консоль.
-
-Шлях і рівень задаються змінними середовища LOG_DIR / LOG_LEVEL.
-"""
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -13,7 +9,6 @@ FORMAT = "%(asctime)s %(levelname)-7s [%(name)s] %(message)s | %(request_info)s"
 
 
 class RequestInfoFilter(logging.Filter):
-    """Додає до кожного запису метод, шлях, IP і користувача (якщо є запит)."""
 
     def filter(self, record):
         info = "-"
@@ -41,7 +36,6 @@ def setup_logging(app):
 
     app.logger.addHandler(file_handler)
     app.logger.setLevel(level)
-    # Flask-Admin та Flask-Mail пишуть у власні логери — збираємо і їх.
     for name in ("flask-admin", "flask_limiter"):
         logging.getLogger(name).addHandler(file_handler)
 
