@@ -8,11 +8,11 @@
         <h1 class="books-title mb-0">Каталог книг</h1>
 
         {% if current_user.is_authenticated %}
-            <a href="{{ url_for('books.book_add') }}" class="btn btn-dark">Додати книгу</a>
+            <a href="{{ url_for('books.book_add') }}" class="btn book-btn">+ Додати книгу</a>
         {% endif %}
     </div>
 
-    <form method="get" action="{{ url_for('books.book_list') }}" class="row g-2 mb-3" role="search">
+    <form method="get" action="{{ url_for('books.book_list') }}" class="search-panel row g-2 mx-0 mb-4" role="search">
         <div class="col-sm-7 col-md-8">
             <input type="search" name="q" value="{{ query }}" class="form-control"
                    placeholder="Пошук за назвою або автором" aria-label="Пошук книг">
@@ -28,7 +28,7 @@
             </select>
         </div>
         <div class="col-sm-2 col-md-2 d-grid">
-            <button type="submit" class="btn btn-outline-dark">Знайти</button>
+            <button type="submit" class="btn book-btn">Знайти</button>
         </div>
     </form>
 
@@ -50,13 +50,13 @@
                                      class="book-cover" alt="Обкладинка книги {{ book.title }}" loading="lazy">
                             {% else %}
                                 <div class="d-flex align-items-center justify-content-center h-100 p-4">
-                                    <span class="text-muted">Немає обкладинки</span>
+                                    <span class="cover-placeholder">Немає обкладинки</span>
                                 </div>
                             {% endif %}
                         </div>
 
                         <div class="card-body d-flex flex-column">
-                            <span class="badge bg-secondary align-self-start mb-2">{{ book.genre.name }}</span>
+                            <span class="badge badge-genre align-self-start mb-2">{{ book.genre.name }}</span>
                             <h2 class="book-name h4">{{ book.title }}</h2>
                             <p class="book-author">{{ book.author }}{% if book.published_year %}, {{ book.published_year }}{% endif %}</p>
                             <p class="book-description">{{ book.description | truncate(120) }}</p>
@@ -72,8 +72,8 @@
 
         {{ render_pagination(pagination, "Сторінки каталогу") }}
     {% else %}
-        <div class="text-center py-5">
-            <p>{% if query or current_genre %}Нічого не знайдено.{% else %}У каталозі поки немає книг.{% endif %}</p>
+        <div class="empty-state text-center py-5 px-3">
+            <p class="mb-0">{% if query or current_genre %}Нічого не знайдено.{% else %}У каталозі поки немає книг.{% endif %}</p>
         </div>
     {% endif %}
 

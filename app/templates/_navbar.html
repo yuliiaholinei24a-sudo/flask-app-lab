@@ -19,44 +19,44 @@
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('home') }}">
+                    <a class="nav-link{% if request.endpoint == 'home' %} active{% endif %}" href="{{ url_for('home') }}">
                         Головна
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('resume') }}">
+                    <a class="nav-link{% if request.endpoint == 'resume' %} active{% endif %}" href="{{ url_for('resume') }}">
                         Резюме
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('contacts') }}">
+                    <a class="nav-link{% if request.endpoint == 'contacts' %} active{% endif %}" href="{{ url_for('contacts') }}">
                         Контакти
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('books.book_list') }}">
+                    <a class="nav-link{% if request.blueprint == 'books' %} active{% endif %}" href="{{ url_for('books.book_list') }}">
                         Книги
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('posts.all_posts') }}">
+                    <a class="nav-link{% if request.blueprint == 'posts' %} active{% endif %}" href="{{ url_for('posts.all_posts') }}">
                         Пости
                     </a>
                 </li>
 
                 {% if current_user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.users_list') }}">
+                        <a class="nav-link{% if request.endpoint == 'users.users_list' %} active{% endif %}" href="{{ url_for('users.users_list') }}">
                             Користувачі
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.account') }}">
+                        <a class="nav-link{% if request.endpoint == 'users.account' %} active{% endif %}" href="{{ url_for('users.account') }}">
                             Профіль
                         </a>
                     </li>
@@ -68,13 +68,13 @@
                     </li>
                 {% else %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.login') }}">
+                        <a class="nav-link{% if request.endpoint == 'users.login' %} active{% endif %}" href="{{ url_for('users.login') }}">
                             Вхід
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('users.register') }}">
+                        <a class="nav-link{% if request.endpoint == 'users.register' %} active{% endif %}" href="{{ url_for('users.register') }}">
                             Реєстрація
                         </a>
                     </li>

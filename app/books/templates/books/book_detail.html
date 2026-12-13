@@ -9,12 +9,12 @@
                 <img src="{{ url_for('static', filename=book.cover_path) }}"
                      class="detail-cover" alt="Обкладинка книги {{ book.title }}">
             {% else %}
-                <div class="p-5 border rounded text-muted">Немає обкладинки</div>
+                <div class="empty-state p-5 cover-placeholder">Немає обкладинки</div>
             {% endif %}
         </div>
 
         <div class="col-md-7">
-            <span class="badge bg-secondary mb-2">{{ book.genre.name }}</span>
+            <span class="badge badge-genre mb-2">{{ book.genre.name }}</span>
             <h1 class="books-title">{{ book.title }}</h1>
             <p class="book-author fs-5">
                 {{ book.author }}{% if book.published_year %}, {{ book.published_year }}{% endif %}
@@ -29,7 +29,7 @@
 
             <div class="d-flex gap-2 flex-wrap mt-4">
                 {% if can_edit %}
-                    <a href="{{ url_for('books.book_edit', book_id=book.id) }}" class="btn btn-dark">Редагувати</a>
+                    <a href="{{ url_for('books.book_edit', book_id=book.id) }}" class="btn book-btn">Редагувати</a>
                 {% endif %}
 
                 {% if can_delete %}
@@ -40,7 +40,7 @@
                     </form>
                 {% endif %}
 
-                <a href="{{ url_for('books.book_list') }}" class="btn book-btn">Назад до каталогу</a>
+                <a href="{{ url_for('books.book_list') }}" class="btn btn-outline-secondary">Назад до каталогу</a>
             </div>
         </div>
     </div>

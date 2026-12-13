@@ -1,9 +1,66 @@
+/* ==========================================================
+   Cozy palette — єдині кольори для всього застосунку
+   ========================================================== */
+:root {
+    --cozy-cream: #f7f4ef;
+    --cozy-paper: #fffdf9;
+    --cozy-sand: #e9dfd2;
+    --cozy-linen: #eee8df;
+    --cozy-border: #e3d8ca;
+    --cozy-brown: #684b35;
+    --cozy-brown-dark: #503925;
+    --cozy-espresso: #3f2d20;
+    --cozy-rust: #a45c25;
+    --cozy-ink: #302b27;
+    --cozy-text-soft: #5b514a;
+    --cozy-muted: #8b7565;
+    --cozy-berry: #914b3b;
+    --cozy-sage: #6b7a4b;
+    --cozy-shadow: 0 8px 25px rgba(48, 43, 39, 0.08);
+    --cozy-shadow-hover: 0 12px 25px rgba(48, 43, 39, 0.12);
+    --cozy-font-heading: "Lora", Georgia, "Times New Roman", serif;
+    --cozy-font-body: "Nunito", "Segoe UI", Arial, sans-serif;
+
+    /* Перефарбовуємо Bootstrap у теплі тони */
+    --bs-body-font-family: var(--cozy-font-body);
+    --bs-body-color: var(--cozy-ink);
+    --bs-body-bg: var(--cozy-cream);
+    --bs-primary: #684b35;
+    --bs-primary-rgb: 104, 75, 53;
+    --bs-secondary-color: rgba(48, 43, 39, 0.7);
+    --bs-link-color: #684b35;
+    --bs-link-color-rgb: 104, 75, 53;
+    --bs-link-hover-color: #a45c25;
+    --bs-link-hover-color-rgb: 164, 92, 37;
+    --bs-border-color: var(--cozy-border);
+    --bs-focus-ring-color: rgba(164, 92, 37, 0.25);
+
+    --bs-success-text-emphasis: #4d5a32;
+    --bs-success-bg-subtle: #e9ecdc;
+    --bs-success-border-subtle: #d3d9bd;
+    --bs-danger-text-emphasis: #7a3b2e;
+    --bs-danger-bg-subtle: #f4e3de;
+    --bs-danger-border-subtle: #e6c6bd;
+    --bs-warning-text-emphasis: #7a5a1e;
+    --bs-warning-bg-subtle: #f7ecd6;
+    --bs-warning-border-subtle: #ecd8af;
+    --bs-info-text-emphasis: #684b35;
+    --bs-info-bg-subtle: #efe6da;
+    --bs-info-border-subtle: #e0d2c0;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.navbar-brand {
+    font-family: var(--cozy-font-heading);
+}
+
 
 body {
     margin: 0;
     background-color: #f7f4ef;
     color: #302b27;
-    font-family: Arial, sans-serif;
+    font-family: var(--cozy-font-body);
 }
 
 .navbar {
@@ -13,6 +70,23 @@ body {
 .navbar-brand {
     font-weight: bold;
     color: #684b35;
+}
+
+.navbar .nav-link {
+    color: var(--cozy-brown);
+    border-radius: 8px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus-visible {
+    color: var(--cozy-rust);
+}
+
+.navbar .nav-link.active {
+    color: var(--cozy-brown-dark);
+    background-color: rgba(255, 253, 249, 0.6);
+    font-weight: 600;
 }
 
 .side-menu {
@@ -343,6 +417,198 @@ body.dark-theme .user-profile {
 .users-table tbody tr:hover {
     background-color: #f7f4ef;
 }
+
+/* ==========================================================
+   Глобальні компоненти Bootstrap у cozy-стилі
+   ========================================================== */
+.btn {
+    border-radius: 8px;
+    padding: 10px 22px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #684b35;
+    --bs-btn-border-color: #684b35;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #a45c25;
+    --bs-btn-hover-border-color: #a45c25;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #503925;
+    --bs-btn-active-border-color: #503925;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #684b35;
+    --bs-btn-disabled-border-color: #684b35;
+    --bs-btn-focus-shadow-rgb: 104, 75, 53;
+}
+
+.btn-outline-primary,
+.btn-outline-secondary {
+    --bs-btn-color: #684b35;
+    --bs-btn-border-color: #684b35;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #684b35;
+    --bs-btn-hover-border-color: #684b35;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #503925;
+    --bs-btn-active-border-color: #503925;
+    --bs-btn-disabled-color: #684b35;
+    --bs-btn-disabled-border-color: #684b35;
+    --bs-btn-focus-shadow-rgb: 104, 75, 53;
+}
+
+.btn-danger {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #914b3b;
+    --bs-btn-border-color: #914b3b;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #743b2e;
+    --bs-btn-hover-border-color: #743b2e;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #603024;
+    --bs-btn-active-border-color: #603024;
+    --bs-btn-focus-shadow-rgb: 145, 75, 59;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: #914b3b;
+    --bs-btn-border-color: #914b3b;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #914b3b;
+    --bs-btn-hover-border-color: #914b3b;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #743b2e;
+    --bs-btn-active-border-color: #743b2e;
+    --bs-btn-focus-shadow-rgb: 145, 75, 59;
+}
+
+.btn-dark {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--cozy-espresso);
+    --bs-btn-border-color: var(--cozy-espresso);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--cozy-rust);
+    --bs-btn-hover-border-color: var(--cozy-rust);
+    --bs-btn-active-bg: var(--cozy-brown-dark);
+    --bs-btn-active-border-color: var(--cozy-brown-dark);
+    --bs-btn-focus-shadow-rgb: 104, 75, 53;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--cozy-paper);
+    border-color: var(--cozy-border);
+    color: var(--cozy-ink);
+}
+
+.form-control::placeholder {
+    color: #a8988b;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #fff;
+    border-color: #c9a27e;
+    box-shadow: 0 0 0 0.25rem rgba(164, 92, 37, 0.18);
+}
+
+.form-check-input:checked {
+    background-color: var(--cozy-brown);
+    border-color: var(--cozy-brown);
+}
+
+.form-check-input:focus {
+    border-color: #c9a27e;
+    box-shadow: 0 0 0 0.25rem rgba(164, 92, 37, 0.18);
+}
+
+.form-label {
+    color: var(--cozy-brown);
+    font-weight: 600;
+}
+
+.pagination {
+    --bs-pagination-color: var(--cozy-brown);
+    --bs-pagination-bg: var(--cozy-paper);
+    --bs-pagination-border-color: var(--cozy-border);
+    --bs-pagination-hover-color: var(--cozy-rust);
+    --bs-pagination-hover-bg: var(--cozy-linen);
+    --bs-pagination-hover-border-color: var(--cozy-border);
+    --bs-pagination-focus-color: var(--cozy-rust);
+    --bs-pagination-focus-bg: var(--cozy-linen);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(164, 92, 37, 0.18);
+    --bs-pagination-active-color: #fff;
+    --bs-pagination-active-bg: var(--cozy-brown);
+    --bs-pagination-active-border-color: var(--cozy-brown);
+    --bs-pagination-disabled-color: #b9aa9c;
+    --bs-pagination-disabled-bg: var(--cozy-cream);
+    --bs-pagination-disabled-border-color: var(--cozy-border);
+    gap: 4px;
+}
+
+.pagination .page-link {
+    border-radius: 8px !important;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+/* Бейджі: жанр книги та теги */
+.badge-genre {
+    background-color: var(--cozy-linen);
+    color: var(--cozy-brown);
+    border: 1px solid var(--cozy-border);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.badge-tag {
+    background-color: var(--cozy-paper);
+    color: var(--cozy-rust);
+    border: 1px solid #ecd3bd;
+    font-weight: 600;
+}
+
+/* Панель пошуку та фільтрів */
+.search-panel {
+    background-color: var(--cozy-paper);
+    border: 1px solid var(--cozy-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--cozy-shadow);
+}
+
+.empty-state {
+    background-color: var(--cozy-paper);
+    border: 1px dashed #d8c7b3;
+    border-radius: 12px;
+    color: var(--cozy-muted);
+}
+
+.cover-placeholder {
+    color: var(--cozy-muted);
+    font-family: var(--cozy-font-heading);
+    font-style: italic;
+}
+
+:focus-visible {
+    outline-color: var(--cozy-rust);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-card,
+    .book-btn,
+    .btn {
+        transition: none;
+    }
+
+    .book-card:hover {
+        transform: none;
+    }
+}
+
 
 @media (max-width: 767px) {
     .contact-page {

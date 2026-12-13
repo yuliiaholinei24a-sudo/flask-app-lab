@@ -7,7 +7,7 @@
 
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <form method="post" enctype="multipart/form-data" novalidate>
+            <form class="auth-card mw-100 my-0" method="post" enctype="multipart/form-data" novalidate>
                 {{ form.hidden_tag() }}
 
                 {{ render_field(form.title) }}
@@ -25,7 +25,7 @@
                 {% endif %}
 
                 <div class="d-flex gap-2">
-                    {{ form.submit(class_="btn btn-dark") }}
+                    {{ form.submit(class_="btn book-btn") }}
                     <a href="{{ url_for('books.book_detail', book_id=book.id) if book else url_for('books.book_list') }}"
                        class="btn btn-outline-secondary">Скасувати</a>
                 </div>
