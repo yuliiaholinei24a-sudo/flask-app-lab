@@ -44,9 +44,11 @@ class PostTests(unittest.TestCase):
         data = {
             "title": "Новий пост",
             "content": "Текст нового поста",
-            "category": "tech",
+            "post_type": "discussion",
             "publish_date": "2026-11-12T12:30",
             "enabled": "y",
+            "book_id": "0",
+            "rating": "0",
         }
         data.update(changes)
         return data
@@ -56,7 +58,7 @@ class PostTests(unittest.TestCase):
             "title": "Початковий пост",
             "content": "Початковий текст",
             "posted": datetime(2026, 11, 12, 12, 30),
-            "category": "news",
+            "post_type": "discussion",
             "user_id": self.author.id,
             "is_active": True,
         }
@@ -97,7 +99,7 @@ class PostTests(unittest.TestCase):
         self.assertEqual(post.user_id, self.other.id)
 
         page = self.client.get(response.headers["Location"])
-        self.assertIn("Пост успішно створено.", page.get_data(as_text=True))
+        self.assertIn("Публікацію створено.", page.get_data(as_text=True))
 
     def test_create_ignores_forged_author(self):
         self.login(self.other)
@@ -112,7 +114,7 @@ class PostTests(unittest.TestCase):
     def test_invalid_form(self):
         self.login(self.author)
 
-        for changes in [{"title": " "}, {"category": "invalid"}]:
+        for changes in [{"title": " "}, {"post_type": "invalid"}, {"content": "<p>&nbsp;</p>"}]:
             with self.subTest(changes=changes):
                 response = self.client.post("/post/create", data=self.data(**changes))
 
@@ -177,7 +179,8 @@ class PostTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('value="2026-11-12T12:30"', html)
-        self.assertNotIn("checked", html)
+        self.assertNotRegex(html, r'<input[^>]*checked[^>]*id="enabled"')
+        self.assertRegex(html, r'<input[^>]*id="enabled"')
 
     def test_update_post_by_author(self):
         post_id = self.add_post()

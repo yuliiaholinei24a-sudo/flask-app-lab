@@ -1,6 +1,6 @@
 from flask import current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 
 from app import db
 from app.images import ImageUploadError, delete_image, save_image
@@ -50,10 +50,26 @@ def book_list():
 def book_detail(book_id):
     book = db.get_or_404(Book, book_id)
 
+    from app.posts.models import POST_REVIEW, Post
+
+    visible = db.select(Post).where(Post.book_id == book.id, Post.is_active.is_(True))
+
+    avg_rating, reviews_count = db.session.execute(
+        db.select(func.avg(Post.rating), func.count(Post.id))
+        .where(Post.book_id == book.id, Post.is_active.is_(True), Post.post_type == POST_REVIEW)
+    ).one()
+
+    posts = db.session.scalars(
+        visible.order_by(Post.posted.desc(), Post.id.desc()).limit(6)
+    ).all()
+
     return render_template(
         "books/book_detail.html",
         title=book.title,
         book=book,
+        posts=posts,
+        avg_rating=round(avg_rating, 1) if avg_rating else None,
+        reviews_count=reviews_count,
         can_edit=book.can_be_edited_by(current_user),
         can_delete=current_user.is_authenticated and current_user.is_admin,
         delete_form=DeleteBookForm(),

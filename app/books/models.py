@@ -45,6 +45,8 @@ class Book(db.Model):
         back_populates="added_books",
     )
 
+    posts: Mapped[list["Post"]] = relationship(back_populates="book")  # noqa: F821
+
     @property
     def cover_path(self):
         """Шлях до обкладинки відносно static (або None)."""

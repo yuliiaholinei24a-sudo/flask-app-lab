@@ -67,6 +67,9 @@ def create_app(config_name=None):
     from .books import book_bp
     from .posts import post_bp
 
+    from .text import register_text_filters
+
+    register_text_filters(app)
     register_routes(app)
     app.register_blueprint(user_bp)
     app.register_blueprint(book_bp)

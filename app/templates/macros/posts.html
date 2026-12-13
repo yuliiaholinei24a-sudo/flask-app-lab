@@ -1,0 +1,81 @@
+{% from "macros/icons.html" import cup %}
+
+{% macro stars(rating, size="") %}
+    {% if rating %}
+        <span class="stars {{ size }}" role="img" aria-label="Оцінка {{ rating }} з 5">
+            {%- for i in range(1, 6) -%}
+                <span class="{{ 'star-on' if i <= rating else 'star-off' }}" aria-hidden="true">★</span>
+            {%- endfor -%}
+        </span>
+    {% endif %}
+{% endmacro %}
+
+{% macro type_badge(post) %}
+    <span class="badge badge-type badge-type--{{ post.post_type }}">{{ post.type_label }}</span>
+{% endmacro %}
+
+{# Візуальна частина картки: фото поста → обкладинка книги → затишна заглушка #}
+{% macro post_visual(post, show_book=true) %}
+    {% if post.image_path %}
+        <img src="{{ url_for('static', filename=post.image_path) }}" class="post-image"
+             alt="Зображення до публікації «{{ post.title }}»" loading="lazy">
+    {% elif show_book and post.book and post.book.cover_path %}
+        <div class="post-visual post-visual--cover">
+            <img src="{{ url_for('static', filename=post.book.cover_path) }}"
+                 alt="Обкладинка книги {{ post.book.title }}" loading="lazy">
+        </div>
+    {% else %}
+        <div class="post-visual post-visual--{{ post.post_type }}" aria-hidden="true">
+            <span class="post-visual-symbol">
+                {%- if post.post_type == 'quote' %}❝{% elif post.post_type == 'review' %}★{% else %}{{ cup(64) }}{% endif -%}
+            </span>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro tag_list(tags, small=false) %}
+    {% if tags %}
+        <div class="d-flex flex-wrap gap-1">
+            {% for tag in tags %}
+                <a href="{{ url_for('posts.all_posts', tag=tag.name) }}"
+                   class="badge badge-tag {% if not small %}px-3 py-2 rounded-pill{% endif %}">#{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro post_card(post, show_book=true) %}
+    <article class="card post-card h-100">
+        <a href="{{ url_for('posts.detail_post', id=post.id) }}" class="post-visual-link" tabindex="-1" aria-hidden="true">
+            {{ post_visual(post, show_book) }}
+        </a>
+
+        <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                {{ type_badge(post) }}
+                <small class="text-muted text-truncate">{{ post.user.username }}</small>
+            </div>
+
+            <h2 class="h5 mb-1">
+                <a href="{{ url_for('posts.detail_post', id=post.id) }}" class="stretched-title">{{ post.title }}</a>
+            </h2>
+
+            {% if show_book and post.book %}
+                <p class="post-book-line mb-1">
+                    про <a href="{{ url_for('books.book_detail', book_id=post.book.id) }}">«{{ post.book.title }}»</a>
+                </p>
+            {% endif %}
+
+            {% if post.is_review %}<div class="mb-1">{{ stars(post.rating) }}</div>{% endif %}
+
+            <p class="post-excerpt {% if post.is_quote %}post-excerpt--quote{% endif %}">
+                {{ post.content | plain_text | truncate(140) }}
+            </p>
+
+            <div class="mt-auto">
+                <div class="mb-3">{{ tag_list(post.tags, small=true) }}</div>
+                <small class="text-muted">{{ post.posted.strftime('%d.%m.%Y') }}</small>
+            </div>
+        </div>
+    </article>
+{% endmacro %}

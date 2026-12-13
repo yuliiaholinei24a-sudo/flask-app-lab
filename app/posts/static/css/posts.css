@@ -8,41 +8,295 @@
 
 .post-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 12px 25px rgba(48, 43, 39, 0.12);
+    box-shadow: var(--cozy-shadow-hover);
 }
 
 .post-card .card-body {
-    padding: 24px;
+    padding: 22px 24px 20px;
 }
 
-.post-card h2,
-.post-detail h1 {
-    color: #684b35;
+.post-card h2 a,
+.stretched-title {
+    color: var(--cozy-brown);
+    text-decoration: none;
     overflow-wrap: anywhere;
+}
+
+.post-card h2 a:hover {
+    color: var(--cozy-rust);
+}
+
+/* ---------- візуальна частина картки ---------- */
+.post-visual-link {
+    display: block;
+    text-decoration: none;
+}
+
+.post-image,
+.post-visual {
+    width: 100%;
+    height: 190px;
 }
 
 .post-image {
-    width: 100%;
-    height: 180px;
     object-fit: cover;
-    background-color: #eee8df;
+    background-color: var(--cozy-linen);
 }
 
+.post-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cozy-linen);
+}
+
+.post-visual--cover {
+    padding: 14px;
+}
+
+.post-visual--cover img {
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 6px 16px rgba(48, 43, 39, 0.18);
+}
+
+.post-visual--quote {
+    background: linear-gradient(135deg, #efe3d3 0%, #e2cfb8 100%);
+}
+
+.post-visual--review {
+    background: linear-gradient(135deg, #f3e6d6 0%, #e8cdb0 100%);
+}
+
+.post-visual--discussion {
+    background: linear-gradient(135deg, #ece6dc 0%, #d9cbb9 100%);
+}
+
+.post-visual-symbol .icon-cup {
+    width: 64px;
+    height: 64px;
+    stroke-width: 1.3;
+}
+
+.type-switch-btn .icon-cup {
+    vertical-align: -3px;
+}
+
+.post-visual-symbol {
+    font-family: var(--cozy-font-heading);
+    font-size: 64px;
+    line-height: 1;
+    color: rgba(104, 75, 53, 0.55);
+}
+
+/* ---------- тексти ---------- */
+.post-book-line {
+    color: var(--cozy-muted);
+    font-size: 14px;
+}
+
+.post-book-line a {
+    color: var(--cozy-brown);
+    font-style: italic;
+    text-decoration: none;
+}
+
+.post-excerpt {
+    color: var(--cozy-text-soft);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 8px 0 14px;
+    overflow-wrap: anywhere;
+}
+
+.post-excerpt--quote {
+    font-family: var(--cozy-font-heading);
+    font-style: italic;
+    border-left: 3px solid #d8b994;
+    padding-left: 12px;
+}
+
+/* ---------- бейджі типу ---------- */
+.badge-type {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+}
+
+.badge-type--review {
+    background-color: #f6e7d3;
+    color: #8a4b1c;
+    border-color: #ecd0ad;
+}
+
+.badge-type--quote {
+    background-color: #efe6f0;
+    color: #6b4a6e;
+    border-color: #ddcfe0;
+}
+
+.badge-type--discussion {
+    background-color: #e9ecdc;
+    color: #4d5a32;
+    border-color: #d3d9bd;
+}
+
+/* ---------- зірки ---------- */
+.stars {
+    letter-spacing: 1px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.stars-lg {
+    font-size: 20px;
+}
+
+.star-on {
+    color: #c98a2e;
+}
+
+.star-off {
+    color: #e2d6c6;
+}
+
+/* ---------- сторінка поста ---------- */
 .post-detail {
     max-width: 850px;
-    margin: 0 auto;
 }
 
-.post-content {
-    color: #5b514a;
-    white-space: pre-wrap;
+.post-book-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: var(--cozy-cream);
+    border: 1px solid var(--cozy-border);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.2s ease;
+}
+
+.post-book-card:hover {
+    background-color: var(--cozy-linen);
+}
+
+.post-book-card img {
+    width: 56px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 4px 10px rgba(48, 43, 39, 0.18);
+}
+
+.post-book-title {
+    display: block;
+    font-family: var(--cozy-font-heading);
+    font-weight: 600;
+    color: var(--cozy-brown);
+}
+
+.post-book-author {
+    display: block;
+    color: var(--cozy-muted);
+    font-size: 14px;
+}
+
+.post-detail-image {
+    display: block;
+    max-width: 100%;
+    max-height: 520px;
+    border-radius: 10px;
+}
+
+.rich-text {
+    color: var(--cozy-text-soft);
+    line-height: 1.85;
+    font-size: 17px;
     overflow-wrap: anywhere;
-    line-height: 1.8;
+}
+
+.rich-text h2,
+.rich-text h3 {
+    color: var(--cozy-brown);
+    margin-top: 1.2em;
+}
+
+.rich-text blockquote,
+.rich-text--quote {
+    font-family: var(--cozy-font-heading);
+    font-style: italic;
+    border-left: 4px solid #d8b994;
+    background-color: var(--cozy-cream);
+    padding: 14px 20px;
+    border-radius: 0 10px 10px 0;
+}
+
+.rich-text--quote blockquote {
+    border: none;
+    padding: 0;
+    background: none;
+}
+
+.rich-text a {
+    color: var(--cozy-rust);
+}
+
+/* ---------- форма ---------- */
+.type-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.type-switch-btn {
+    border: 1px solid var(--cozy-border);
+    background-color: var(--cozy-paper);
+    color: var(--cozy-brown);
+    padding: 8px 18px;
+}
+
+.type-switch-btn:hover {
+    background-color: var(--cozy-linen);
+    color: var(--cozy-brown);
+}
+
+.btn-check:checked + .type-switch-btn {
+    background-color: var(--cozy-brown);
+    border-color: var(--cozy-brown);
+    color: #fff;
+}
+
+.btn-check:focus-visible + .type-switch-btn {
+    box-shadow: 0 0 0 0.25rem rgba(164, 92, 37, 0.25);
+}
+
+.ck-editor__editable_inline {
+    min-height: 240px;
+    background-color: var(--cozy-paper) !important;
+}
+
+.ck.ck-editor__main > .ck-editor__editable:focus {
+    border-color: #c9a27e !important;
+    box-shadow: 0 0 0 3px rgba(164, 92, 37, 0.15) !important;
+}
+
+.is-invalid-editor .ck.ck-editor__main > .ck-editor__editable {
+    border-color: var(--cozy-berry) !important;
+}
+
+@media (max-width: 767px) {
+    .post-detail {
+        padding: 22px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .post-card,
-    .btn {
+    .post-book-card {
         transition: none;
     }
 

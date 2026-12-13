@@ -47,6 +47,11 @@
     --bs-info-text-emphasis: #684b35;
     --bs-info-bg-subtle: #efe6da;
     --bs-info-border-subtle: #e0d2c0;
+
+    --bs-danger: #914b3b;
+    --bs-danger-rgb: 145, 75, 59;
+    --bs-form-invalid-color: #914b3b;
+    --bs-form-invalid-border-color: #b9705f;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -564,7 +569,29 @@ body.dark-theme .user-profile {
     letter-spacing: 0.02em;
 }
 
+.form-control.is-invalid {
+    background-image: none;
+    padding-right: 0.75rem;
+}
+
+.form-select.is-invalid,
+.form-select.is-invalid:not([multiple]):not([size]) {
+    --bs-form-select-bg-icon: none;
+    padding-right: 2.25rem;
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    box-shadow: 0 0 0 0.25rem rgba(145, 75, 59, 0.18);
+}
+
+a.badge-tag:hover {
+    background-color: #fbeee2;
+    color: var(--cozy-brown-dark);
+}
+
 .badge-tag {
+    text-decoration: none;
     background-color: var(--cozy-paper);
     color: var(--cozy-rust);
     border: 1px solid #ecd3bd;

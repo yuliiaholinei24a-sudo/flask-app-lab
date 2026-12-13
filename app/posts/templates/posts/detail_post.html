@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/posts.html" import stars, type_badge, tag_list %}
 
 {% block css %}
     {{ super() }}
@@ -6,59 +7,50 @@
 {% endblock %}
 
 {% block content %}
-<article class="post-detail">
-    <h1>{{ post.title }}</h1>
-    <p class="text-muted small">Post ID: {{ post.id }}</p>
+<article class="post-detail book-detail">
+    {% if not post.is_active %}
+        <div class="alert alert-warning">Це чернетка — її бачите лише ви{% if current_user.is_admin and current_user.id != post.user_id %} (як адміністратор){% endif %}.</div>
+    {% endif %}
 
-    <div class="post-content mb-4">{{ post.content }}</div>
-
-    <p><strong>Категорія:</strong> {{ post.category }}</p>
-    <p><strong>Автор:</strong> {{ post.user.username }}</p>
-    <p>
-        <strong>Дата публікації:</strong> {{ post.posted.strftime('%Y-%m-%d %H:%M:%S') }}
-    </p>
-    <p>
-        <strong>Статус:</strong> {{ 'Активний' if post.is_active else 'Неактивний' }}
-    </p>
-
-    <div class="mb-4">
-        <strong>Теги:</strong>
-        {% if post.tags %}
-            <div class="d-inline-flex flex-wrap gap-2 ms-1">
-                {% for tag in post.tags %}
-                    <span class="badge rounded-pill badge-tag px-3 py-2">
-                        #{{ tag.name }}
-                    </span>
-                {% endfor %}
-            </div>
-        {% else %}
-            <span class="text-muted">Немає тегів</span>
-        {% endif %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        {{ type_badge(post) }}
+        <span class="text-muted small">
+            {{ post.user.username }} · {{ post.posted.strftime('%d.%m.%Y %H:%M') }}
+        </span>
     </div>
+
+    <h1 class="books-title mb-3">{{ post.title }}</h1>
+
+    {% if post.book %}
+        <a href="{{ url_for('books.book_detail', book_id=post.book.id) }}" class="post-book-card mb-4">
+            {% if post.book.cover_path %}
+                <img src="{{ url_for('static', filename=post.book.cover_path) }}" alt="">
+            {% endif %}
+            <span>
+                <span class="post-book-title">{{ post.book.title }}</span>
+                <span class="post-book-author">{{ post.book.author }}</span>
+                {% if post.is_review %}<span class="d-block mt-1">{{ stars(post.rating, "stars-lg") }}</span>{% endif %}
+            </span>
+        </a>
+    {% endif %}
+
+    {% if post.image_path %}
+        <img src="{{ url_for('static', filename=post.image_path) }}" class="post-detail-image mb-4"
+             alt="Зображення до публікації «{{ post.title }}»">
+    {% endif %}
+
+    <div class="post-content rich-text {% if post.is_quote %}rich-text--quote{% endif %} mb-4">
+        {{ post.content | rich_text }}
+    </div>
+
+    <div class="mb-4">{{ tag_list(post.tags) }}</div>
 
     <div class="d-flex flex-wrap gap-2">
         {% if can_edit %}
-        <a
-            href="{{ url_for('posts.update_post', id=post.id) }}"
-            class="btn btn-primary"
-        >
-            Редагувати
-        </a>
-
-        <a
-            href="{{ url_for('posts.delete_post', id=post.id) }}"
-            class="btn btn-outline-danger"
-        >
-            Видалити
-        </a>
+            <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn book-btn">Редагувати</a>
+            <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-outline-danger">Видалити</a>
         {% endif %}
-
-        <a
-            href="{{ url_for('posts.all_posts') }}"
-            class="btn btn-outline-secondary"
-        >
-            Усі пости
-        </a>
+        <a href="{{ url_for('posts.all_posts') }}" class="btn btn-outline-secondary">До стрічки</a>
     </div>
 </article>
 {% endblock %}
