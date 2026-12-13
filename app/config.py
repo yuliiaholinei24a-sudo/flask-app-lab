@@ -24,6 +24,13 @@ class Config:
 
     SITE_NAME = os.getenv("SITE_NAME", "Книжкова полиця")
     BABEL_DEFAULT_LOCALE = "uk"
+
+    LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+    LOG_DIR = os.getenv("LOG_DIR")  # за замовчуванням instance/logs
+
+    # Обмеження частоти запитів (Flask-Limiter). Для кількох процесів — redis://...
+    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
+    RATELIMIT_HEADERS_ENABLED = True
     BABEL_DEFAULT_TIMEZONE = "Europe/Kyiv"
 
     # Пошта: усі параметри — зі змінних середовища (.env). Без MAIL_SERVER листи лише логуються.
@@ -50,6 +57,7 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     MAIL_SUPPRESS_SEND = True
     MAIL_ASYNC = False
+    RATELIMIT_ENABLED = False
 
 
 class ProductionConfig(Config):

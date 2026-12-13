@@ -1,7 +1,7 @@
 from flask import current_app, jsonify
 from flask_login import current_user
 
-from app import db
+from app import db, limiter
 from app.notifications.models import KIND_FOLLOW
 from app.notifications.service import notify, retract, send_pending_emails
 from app.users.models import User
@@ -26,6 +26,7 @@ def get_user(username):
 
 
 @api_bp.post("/users/<username>/follow")
+@limiter.limit("30 per minute")
 @api_login_required
 def follow_user(username):
     user = get_user(username)

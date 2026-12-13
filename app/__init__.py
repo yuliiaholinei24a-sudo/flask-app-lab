@@ -5,6 +5,8 @@ from pathlib import Path
 from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
 from flask_babel import Babel
 from flask_bcrypt import Bcrypt
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_login import LoginManager
 from flask_mail import Mail
 from flask_migrate import Migrate
@@ -40,6 +42,7 @@ csrf = CSRFProtect()
 bcrypt = Bcrypt()
 mail = Mail()
 babel = Babel()
+limiter = Limiter(get_remote_address)
 login_manager = LoginManager()
 login_manager.login_view = "users.login"
 login_manager.login_message = "Будь ласка, увійдіть у систему для доступу до цієї сторінки."
@@ -54,11 +57,16 @@ def create_app(config_name=None):
         raise ValueError(f"Невідома конфігурація: {config_name}")
 
     app.config.from_object(configurations[config_name])
+    app.config["ENV_NAME"] = config_name
 
     if not app.config["SECRET_KEY"]:
         raise RuntimeError("Укажи SECRET_KEY у файлі .env")
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+
+    from .logging_setup import setup_logging
+
+    setup_logging(app)
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -66,6 +74,7 @@ def create_app(config_name=None):
     bcrypt.init_app(app)
     login_manager.init_app(app)
     mail.init_app(app)
+    limiter.init_app(app)
     # Українська локаль (зокрема для вбудованого перекладу Flask-Admin).
     babel.init_app(app, locale_selector=lambda: app.config.get("BABEL_DEFAULT_LOCALE", "uk"))
 
@@ -125,6 +134,25 @@ def create_app(config_name=None):
         if is_api_request():
             return error_response(400, "CSRF-токен відсутній або недійсний. Оновіть сторінку.")
         return render_template("403.html", title="Сесія застаріла"), 400
+
+    @app.errorhandler(429)
+    def too_many_requests(error):
+        from .api.errors import error_response, is_api_request
+
+        app.logger.warning("Rate limit exceeded: %s", error.description)
+        if is_api_request():
+            return error_response(429, "Забагато запитів. Спробуйте трохи згодом.")
+        return render_template("429.html", title="Забагато запитів"), 429
+
+    @app.errorhandler(500)
+    def internal_error(error):
+        db.session.rollback()
+        app.logger.exception("Unhandled error")
+        from .api.errors import error_response, is_api_request
+
+        if is_api_request():
+            return error_response(500, "Внутрішня помилка сервера.")
+        return render_template("500.html", title="Щось пішло не так"), 500
 
     @app.errorhandler(403)
     def forbidden(error):

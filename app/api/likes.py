@@ -1,7 +1,7 @@
 from flask import abort, current_app, jsonify
 from flask_login import current_user
 
-from app import db
+from app import db, limiter
 from app.notifications.models import KIND_LIKE
 from app.notifications.service import notify, retract
 from app.posts.models import Post
@@ -27,6 +27,7 @@ def like_state(post, status=200):
 
 
 @api_bp.post("/posts/<int:post_id>/like")
+@limiter.limit("60 per minute")
 @api_login_required
 def like_post(post_id):
     post = get_visible_post(post_id)

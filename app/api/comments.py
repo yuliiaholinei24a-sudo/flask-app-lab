@@ -2,7 +2,7 @@ from flask import abort, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy.orm import selectinload
 
-from app import db
+from app import db, limiter
 from app.notifications.models import KIND_COMMENT, KIND_REPLY
 from app.notifications.service import notify, send_pending_emails
 from app.posts.models import Comment, utc_now
@@ -50,6 +50,7 @@ def list_comments(post_id):
 
 
 @api_bp.post("/posts/<int:post_id>/comments")
+@limiter.limit("10 per minute")
 @api_login_required
 def create_comment(post_id):
     post = get_visible_post(post_id)
@@ -97,6 +98,7 @@ def get_comment(comment_id):
 
 
 @api_bp.patch("/comments/<int:comment_id>")
+@limiter.limit("30 per minute")
 @api_login_required
 def update_comment(comment_id):
     comment = get_comment(comment_id)

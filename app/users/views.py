@@ -13,7 +13,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from sqlalchemy import func, or_
 
-from app import db
+from app import db, limiter
 from app.images import ImageUploadError, delete_image, save_image
 from .models import Profile, User, follows
 
@@ -52,6 +52,7 @@ def admin():
 
 
 @user_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("users.account"))
@@ -80,6 +81,7 @@ def register():
 
 
 @user_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute", methods=["POST"])  # захист від перебору паролів
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("users.account"))
