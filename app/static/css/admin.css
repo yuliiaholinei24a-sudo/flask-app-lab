@@ -1,0 +1,111 @@
+/* Flask-Admin (Bootstrap 4) у cozy-палітрі застосунку */
+body {
+    background-color: #f7f4ef;
+    color: #302b27;
+    font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+}
+
+.navbar {
+    background-color: #e9dfd2 !important;
+}
+
+.navbar .navbar-brand,
+.cozy-admin-title,
+h1, h2, h3 {
+    font-family: "Lora", Georgia, serif;
+    color: #684b35;
+}
+
+.navbar .nav-link {
+    color: #684b35 !important;
+}
+
+.navbar .nav-link:hover,
+.navbar .active > .nav-link {
+    color: #a45c25 !important;
+}
+
+a {
+    color: #684b35;
+}
+
+a:hover {
+    color: #a45c25;
+}
+
+.btn-primary,
+.btn-primary:not(:disabled):not(.disabled):active {
+    background-color: #684b35;
+    border-color: #684b35;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #a45c25;
+    border-color: #a45c25;
+}
+
+.btn-danger {
+    background-color: #914b3b;
+    border-color: #914b3b;
+}
+
+.nav-tabs .nav-link.active {
+    color: #684b35;
+    background-color: #fffdf9;
+}
+
+.table {
+    background-color: #ffffff;
+}
+
+.table thead th {
+    background-color: #684b35;
+    color: #fff;
+    border: none;
+}
+
+.table thead th a {
+    color: #fff;
+}
+
+.form-control:focus {
+    border-color: #c9a27e;
+    box-shadow: 0 0 0 0.2rem rgba(164, 92, 37, 0.18);
+}
+
+.page-item.active .page-link {
+    background-color: #684b35;
+    border-color: #684b35;
+}
+
+.page-link {
+    color: #684b35;
+}
+
+.cozy-stat,
+.cozy-panel {
+    display: block;
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 8px 25px rgba(48, 43, 39, 0.08);
+    text-decoration: none !important;
+}
+
+.cozy-stat-value {
+    display: block;
+    font-family: "Lora", Georgia, serif;
+    font-size: 30px;
+    color: #684b35;
+}
+
+.cozy-stat-label {
+    color: #8b7565;
+    font-size: 14px;
+}
+
+.cozy-panel li {
+    padding: 4px 0;
+    border-bottom: 1px solid #eee8df;
+}

@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+
+{% block head_css %}
+    {{ super() }}
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block brand %}
+    <a class="navbar-brand" href="{{ admin_view.admin.url }}">{{ admin_view.admin.name }} · адмінка</a>
+{% endblock %}
+
+{% block menu_links %}
+    {{ super() }}
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('posts.all_posts') }}">← На сайт</a></li>
+    </ul>
+{% endblock %}

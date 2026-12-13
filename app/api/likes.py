@@ -2,6 +2,8 @@ from flask import abort, current_app, jsonify
 from flask_login import current_user
 
 from app import db
+from app.notifications.models import KIND_LIKE
+from app.notifications.service import notify, retract
 from app.posts.models import Post
 
 from . import api_bp
@@ -33,6 +35,7 @@ def like_post(post_id):
         return like_state(post)  # повторний лайк — ідемпотентно
 
     post.likers.append(current_user)
+    notify(post.user, current_user, KIND_LIKE, post=post)
     db.session.commit()
     current_app.logger.info("User %s liked post %s", current_user.id, post.id)
     return like_state(post, 201)
@@ -45,6 +48,7 @@ def unlike_post(post_id):
 
     if current_user in post.likers:
         post.likers.remove(current_user)
+        retract(post.user, current_user, KIND_LIKE, post=post)
         db.session.commit()
 
     return like_state(post)

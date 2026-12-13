@@ -1,0 +1,41 @@
+{% extends admin_base_template %}
+
+{% block body %}
+<h1 class="cozy-admin-title mb-4">Огляд</h1>
+
+<div class="row">
+    {% for label, value, endpoint in stats %}
+        <div class="col-6 col-md-4 col-xl-2 mb-3">
+            {% if endpoint %}<a href="{{ url_for(endpoint) }}" class="cozy-stat">{% else %}<div class="cozy-stat">{% endif %}
+                <span class="cozy-stat-value">{{ value }}</span>
+                <span class="cozy-stat-label">{{ label }}</span>
+            {% if endpoint %}</a>{% else %}</div>{% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-2">
+    <div class="col-md-6 mb-3">
+        <div class="cozy-panel">
+            <h2 class="h5">Нові публікації</h2>
+            <ul class="list-unstyled mb-0">
+                {% for post in latest_posts %}
+                    <li><a href="{{ url_for('posts.detail_post', id=post.id) }}">{{ post.title }}</a>
+                        <span class="text-muted small">— {{ post.user.username }}{% if not post.is_active %}, прихована{% endif %}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="cozy-panel">
+            <h2 class="h5">Нові читачі</h2>
+            <ul class="list-unstyled mb-0">
+                {% for user in latest_users %}
+                    <li><a href="{{ url_for('users.public_profile', username=user.username) }}">@{{ user.username }}</a>
+                        <span class="text-muted small">{{ user.role }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

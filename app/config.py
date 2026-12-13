@@ -22,6 +22,21 @@ class Config:
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "instance" / "uploads"))
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024
 
+    SITE_NAME = os.getenv("SITE_NAME", "Книжкова полиця")
+    BABEL_DEFAULT_LOCALE = "uk"
+    BABEL_DEFAULT_TIMEZONE = "Europe/Kyiv"
+
+    # Пошта: усі параметри — зі змінних середовища (.env). Без MAIL_SERVER листи лише логуються.
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "")
+    MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "true").lower() == "true"
+    MAIL_USE_SSL = os.getenv("MAIL_USE_SSL", "false").lower() == "true"
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", MAIL_USERNAME or "noreply@localhost")
+    MAIL_SUPPRESS_SEND = not MAIL_SERVER
+    MAIL_ASYNC = True
+
 
 class DevelopmentConfig(Config):
     DEBUG = True
@@ -33,6 +48,8 @@ class TestingConfig(Config):
     SECRET_KEY = "testing-secret-key"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
+    MAIL_SUPPRESS_SEND = True
+    MAIL_ASYNC = False
 
 
 class ProductionConfig(Config):

@@ -3,8 +3,10 @@ import sqlite3
 from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
+from flask_babel import Babel
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
+from flask_mail import Mail
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -36,6 +38,8 @@ db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
 csrf = CSRFProtect()
 bcrypt = Bcrypt()
+mail = Mail()
+babel = Babel()
 login_manager = LoginManager()
 login_manager.login_view = "users.login"
 login_manager.login_message = "Будь ласка, увійдіть у систему для доступу до цієї сторінки."
@@ -61,12 +65,17 @@ def create_app(config_name=None):
     csrf.init_app(app)
     bcrypt.init_app(app)
     login_manager.init_app(app)
+    mail.init_app(app)
+    # Українська локаль (зокрема для вбудованого перекладу Flask-Admin).
+    babel.init_app(app, locale_selector=lambda: app.config.get("BABEL_DEFAULT_LOCALE", "uk"))
 
     from .views import register_routes
     from .users import user_bp
     from .books import book_bp
     from .posts import post_bp
     from .api import api_bp
+    from .notifications import notifications_bp
+    from .admin import setup_admin
 
     from .text import register_text_filters
 
@@ -76,6 +85,17 @@ def create_app(config_name=None):
     app.register_blueprint(book_bp)
     app.register_blueprint(post_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(notifications_bp)
+    setup_admin(app)
+
+    @app.context_processor
+    def inject_unread_notifications():
+        from flask_login import current_user
+        from .notifications.service import unread_count
+
+        if current_user.is_authenticated:
+            return {"unread_notifications": unread_count(current_user)}
+        return {"unread_notifications": 0}
 
     @app.route("/uploads/<path:filename>")
     def uploaded_file(filename):

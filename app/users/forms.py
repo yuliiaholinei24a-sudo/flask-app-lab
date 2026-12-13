@@ -112,6 +112,8 @@ class ProfileForm(FlaskForm):
 
     remove_avatar = BooleanField("Видалити аватар")
 
+    email_notifications = BooleanField("Надсилати листи про нових підписників і коментарі", default=True)
+
     submit = SubmitField("Зберегти профіль")
 
     def __init__(self, *args, **kwargs):

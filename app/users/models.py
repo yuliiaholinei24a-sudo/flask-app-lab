@@ -168,6 +168,9 @@ class User(db.Model, UserMixin):
             db.select(db.func.count()).select_from(follows).where(follows.c.follower_id == self.id)
         )
 
+    def __str__(self):
+        return self.username
+
     def __repr__(self):
         return f"User({self.email!r})"
 
@@ -184,6 +187,9 @@ class Profile(db.Model):
     display_name: Mapped[Optional[str]] = mapped_column(String(60))
     bio: Mapped[Optional[str]] = mapped_column(Text)
     avatar: Mapped[Optional[str]] = mapped_column(String(64))
+    email_notifications: Mapped[bool] = mapped_column(
+        default=True, server_default=db.true(), nullable=False,
+    )
     favorite_genre_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("genres.id", ondelete="SET NULL"),
     )

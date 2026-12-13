@@ -68,6 +68,9 @@ class Tag(db.Model):
         back_populates="tags",
     )
 
+    def __str__(self):
+        return f"#{self.name}"
+
     def __repr__(self):
         return f"<Tag {self.name!r}>"
 
@@ -159,6 +162,9 @@ class Post(db.Model):
         if user is None or not user.is_authenticated:
             return False
         return user.is_admin or user.id == self.user_id
+
+    def __str__(self):
+        return self.title
 
     def __repr__(self):
         return f"<Post {self.id}: {self.title!r}>"

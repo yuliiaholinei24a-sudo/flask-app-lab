@@ -3,6 +3,8 @@ from flask_login import current_user
 from sqlalchemy.orm import selectinload
 
 from app import db
+from app.notifications.models import KIND_COMMENT, KIND_REPLY
+from app.notifications.service import notify, send_pending_emails
 from app.posts.models import Comment, utc_now
 
 from . import api_bp
@@ -65,13 +67,24 @@ def create_comment(post_id):
         parent = db.session.get(Comment, parent_id)
         if parent is None or parent.post_id != post.id:
             return error_response(422, "Коментар, на який ви відповідаєте, не знайдено.", field="parent_id")
+        replied_to = parent
         # Один рівень вкладеності: відповідь на відповідь чіпляємо до кореневого коментаря.
         if parent.parent_id is not None:
             parent = parent.parent
 
     comment = Comment(content=content, post=post, user=current_user, parent=parent)
     db.session.add(comment)
+
+    # Сповіщення: автору коментаря, на який відповіли, і автору поста (без дублів).
+    notified = set()
+    if parent is not None and not replied_to.is_deleted:
+        notify(replied_to.user, current_user, KIND_REPLY, post=post, comment=comment)
+        notified.add(replied_to.user_id)
+    if post.user_id not in notified:
+        notify(post.user, current_user, KIND_COMMENT, post=post, comment=comment)
+
     db.session.commit()
+    send_pending_emails()
 
     current_app.logger.info("Comment %s on post %s by user %s", comment.id, post.id, current_user.id)
     return jsonify(comment_to_dict(comment)), 201

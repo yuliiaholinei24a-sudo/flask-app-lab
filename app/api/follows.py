@@ -2,6 +2,8 @@ from flask import current_app, jsonify
 from flask_login import current_user
 
 from app import db
+from app.notifications.models import KIND_FOLLOW
+from app.notifications.service import notify, retract, send_pending_emails
 from app.users.models import User
 
 from . import api_bp
@@ -31,8 +33,11 @@ def follow_user(username):
         return error_response(400, "Не можна підписатися на себе.")
 
     created = current_user.follow(user)
+    if created:
+        notify(user, current_user, KIND_FOLLOW)
     db.session.commit()
     if created:
+        send_pending_emails()
         current_app.logger.info("User %s followed %s", current_user.id, user.id)
     return follow_state(user, 201 if created else 200)
 
@@ -41,6 +46,7 @@ def follow_user(username):
 @api_login_required
 def unfollow_user(username):
     user = get_user(username)
-    current_user.unfollow(user)
+    if current_user.unfollow(user):
+        retract(user, current_user, KIND_FOLLOW)
     db.session.commit()
     return follow_state(user)

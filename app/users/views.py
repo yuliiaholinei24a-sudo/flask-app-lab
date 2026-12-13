@@ -164,6 +164,7 @@ def edit_profile():
             profile.display_name = form.display_name.data or None
             profile.bio = form.bio.data or None
             profile.favorite_genre_id = form.favorite_genre_id.data or None
+            profile.email_notifications = form.email_notifications.data
             db.session.commit()
 
             flash("Профіль оновлено.", "success")

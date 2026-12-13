@@ -1,0 +1,12 @@
+Привіт, {{ notification.recipient.display_name }}!
+
+{{ notification.actor.display_name }} {{ notification.text }}.
+{% if notification.comment %}
+«{{ notification.comment.content }}»
+{% endif %}
+Переглянути: {{ request.host_url.rstrip('/') }}{{ notification.url }}
+
+Затишного читання!
+{{ config.SITE_NAME }}
+
+Вимкнути листи можна в налаштуваннях профілю: {{ url_for('users.edit_profile', _external=True) }}

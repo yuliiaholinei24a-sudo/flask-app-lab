@@ -20,6 +20,9 @@ class Genre(db.Model):
 
     books: Mapped[list["Book"]] = relationship(back_populates="genre")
 
+    def __str__(self):
+        return self.name
+
     def __repr__(self):
         return f"<Genre {self.name!r}>"
 
@@ -56,6 +59,9 @@ class Book(db.Model):
         if user is None or not user.is_authenticated:
             return False
         return user.is_admin or user.id == self.added_by_id
+
+    def __str__(self):
+        return self.title
 
     def __repr__(self):
         return f"<Book {self.id}: {self.title!r}>"

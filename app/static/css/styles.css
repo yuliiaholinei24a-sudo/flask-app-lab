@@ -1064,6 +1064,84 @@ a.badge-tag:hover {
 }
 
 
+/* сповіщення */
+.nav-bell {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center;
+}
+
+.nav-bell-badge {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: var(--cozy-rust);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.notification-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: var(--cozy-shadow);
+    overflow: hidden;
+}
+
+.notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cozy-linen);
+}
+
+.notification:last-child {
+    border-bottom: 0;
+}
+
+.notification.is-unread {
+    background-color: #fbf4ea;
+}
+
+.notification-link {
+    color: var(--cozy-ink);
+    text-decoration: none;
+}
+
+.notification-link strong {
+    color: var(--cozy-brown);
+}
+
+.notification-link:hover {
+    color: var(--cozy-rust);
+}
+
+.notification-quote {
+    margin: 4px 0;
+    color: var(--cozy-text-soft);
+    font-style: italic;
+    font-size: 14px;
+}
+
+.unread-dot {
+    width: 9px;
+    height: 9px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background-color: var(--cozy-rust);
+    flex-shrink: 0;
+}
+
+
 @media (max-width: 767px) {
     .contact-page {
         padding: 0 5px;
