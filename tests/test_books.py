@@ -309,6 +309,30 @@ class BookTestCase(unittest.TestCase):
         self.assertEqual(self.client.post(f"/books/{book_id}/delete").status_code, 400)
         self.assertIsNotNone(db.session.get(Book, book_id))
 
+    # ---------- роздача завантажених файлів ----------
+
+    def test_uploaded_cover_is_served(self):
+        self.login(self.owner)
+        self.client.post(
+            "/books/add",
+            data=self.form_data(cover=(make_image(), "a.jpg")),
+            content_type="multipart/form-data",
+        )
+        book = db.session.scalar(db.select(Book))
+
+        html = self.client.get(f"/books/{book.id}").get_data(as_text=True)
+        self.assertIn(f"/uploads/covers/{book.cover}", html)
+
+        response = self.client.get(f"/uploads/covers/{book.cover}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/jpeg")
+        response.close()
+
+    def test_uploads_path_traversal_blocked(self):
+        for path in ("/uploads/../config.py", "/uploads/..%2F..%2F.env", "/uploads/covers/../../app/config.py"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)
+
     # ---------- integrity / cli ----------
 
     def test_deleting_user_keeps_book(self):

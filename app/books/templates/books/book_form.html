@@ -20,7 +20,7 @@
                 {% if book and book.cover_path %}
                     <div class="mb-3">
                         <div class="form-text mb-1">Поточна обкладинка (завантажте нову, щоб замінити):</div>
-                        <img src="{{ url_for('static', filename=book.cover_path) }}" alt="" style="max-height: 120px;">
+                        <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}" alt="" style="max-height: 120px;">
                     </div>
                 {% endif %}
 

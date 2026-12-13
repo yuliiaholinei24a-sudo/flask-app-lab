@@ -46,7 +46,7 @@
                     <div class="card book-card h-100">
                         <div class="book-image-container">
                             {% if book.cover_path %}
-                                <img src="{{ url_for('static', filename=book.cover_path) }}"
+                                <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
                                      class="book-cover" alt="Обкладинка книги {{ book.title }}" loading="lazy">
                             {% else %}
                                 <div class="d-flex align-items-center justify-content-center h-100 p-4">

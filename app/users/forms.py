@@ -1,6 +1,9 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, StringField, SubmitField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp, ValidationError
+from flask_wtf.file import FileAllowed, FileField, FileSize
+from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, Regexp, ValidationError
+
+from app.images import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 
 from app import db
 from .models import User
@@ -82,3 +85,38 @@ class LoginForm(FlaskForm):
 
     remember = BooleanField("Remember Me")
     submit = SubmitField("Login")
+
+class ProfileForm(FlaskForm):
+    display_name = StringField(
+        "Ім'я для показу",
+        filters=[lambda v: v.strip() if isinstance(v, str) else v],
+        validators=[Optional(), Length(max=60, message="Максимум 60 символів.")],
+    )
+
+    bio = TextAreaField(
+        "Про себе",
+        filters=[lambda v: v.strip() if isinstance(v, str) else v],
+        validators=[Optional(), Length(max=500, message="Максимум 500 символів.")],
+        render_kw={"rows": 4, "placeholder": "Що любите читати, де найзатишніше читається…"},
+    )
+
+    favorite_genre_id = SelectField("Улюблений жанр", coerce=int, default=0)
+
+    avatar = FileField(
+        "Аватар",
+        validators=[
+            FileAllowed(ALLOWED_EXTENSIONS, "Дозволені лише JPG, PNG або WEBP."),
+            FileSize(MAX_FILE_SIZE, message="Розмір файлу — до 5 МБ."),
+        ],
+    )
+
+    remove_avatar = BooleanField("Видалити аватар")
+
+    submit = SubmitField("Зберегти профіль")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from app.books.models import Genre
+
+        genres = db.session.scalars(db.select(Genre).order_by(Genre.name)).all()
+        self.favorite_genre_id.choices = [(0, "— не обрано —")] + [(g.id, g.name) for g in genres]

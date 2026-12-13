@@ -44,19 +44,19 @@
 
                 <li class="nav-item">
                     <a class="nav-link{% if request.blueprint == 'posts' %} active{% endif %}" href="{{ url_for('posts.all_posts') }}">
-                        Пости
+                        Стрічка
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link{% if request.endpoint in ('users.users_list', 'users.followers', 'users.following') or (request.endpoint == 'users.public_profile' and not (current_user.is_authenticated and request.view_args.username == current_user.username)) %} active{% endif %}" href="{{ url_for('users.users_list') }}">
+                        Читачі
                     </a>
                 </li>
 
                 {% if current_user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link{% if request.endpoint == 'users.users_list' %} active{% endif %}" href="{{ url_for('users.users_list') }}">
-                            Користувачі
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link{% if request.endpoint == 'users.account' %} active{% endif %}" href="{{ url_for('users.account') }}">
+                        <a class="nav-link{% if request.endpoint in ('users.account', 'users.edit_profile') or (request.endpoint == 'users.public_profile' and request.view_args.username == current_user.username) %} active{% endif %}" href="{{ url_for('users.account') }}">
                             Профіль
                         </a>
                     </li>

@@ -104,7 +104,7 @@ class FlaskUserTestCase(unittest.TestCase):
         html = response.get_data(as_text=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Welcome, oscar!", html)
+        self.assertIn("Вітаємо, oscar!", html)
         self.assertIn("oscar@gmail.com", html)
 
     def test_login_redirects_to_safe_next(self):
@@ -148,27 +148,24 @@ class FlaskUserTestCase(unittest.TestCase):
         self.assertIn("Invalid email or password", html)
 
     def test_protected_routes_redirect_anonymous(self):
-        for path in ("/users/account", "/users/list"):
+        for path in ("/users/account", "/users/account/edit"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 302)
                 self.assertIn("/users/login", response.headers["Location"])
 
-    def test_users_list_for_authenticated_user(self):
+    def test_readers_list_is_public_and_hides_emails(self):
         self.create_user(username="user1", email="user1@ex.com", password="pass123")
         self.create_user(username="user2", email="user2@ex.com", password="pass123")
-
-        self.client.post(
-            "/users/login",
-            data={"email": "user1@ex.com", "password": "pass123"},
-        )
 
         response = self.client.get("/users/list")
         html = response.get_data(as_text=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Users List (2)", html)
-        self.assertIn("user2@ex.com", html)
+        self.assertIn("Читачі", html)
+        self.assertIn("@user1", html)
+        self.assertIn("@user2", html)
+        self.assertNotIn("user2@ex.com", html)  # email — приватні дані
 
     def test_logout(self):
         self.create_user(username="oscar", email="oscar@gmail.com", password="mypassword")

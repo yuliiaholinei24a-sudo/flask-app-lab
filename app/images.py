@@ -29,7 +29,7 @@ def upload_dir(subfolder: str) -> Path:
     return path
 
 
-def save_image(file, subfolder: str, max_size=(800, 800)):
+def save_image(file, subfolder: str, max_size=(800, 800), square=False):
     """Зберігає FileStorage у UPLOAD_FOLDER/subfolder; повертає ім'я файлу або None."""
     if file is None or not getattr(file, "filename", ""):
         return None
@@ -50,7 +50,11 @@ def save_image(file, subfolder: str, max_size=(800, 800)):
             raise ImageUploadError("Дозволені лише зображення JPG, PNG або WEBP.")
 
         image = ImageOps.exif_transpose(image)
-        image.thumbnail(max_size)
+        if square:
+            # Аватари: обрізаємо по центру до квадрата.
+            image = ImageOps.fit(image, max_size)
+        else:
+            image.thumbnail(max_size)
     except ImageUploadError:
         raise
     except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):

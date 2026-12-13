@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% from "macros/posts.html" import stars, type_badge, tag_list %}
+{% from "macros/posts.html" import stars, type_badge, tag_list with context %}
+{% from "macros/social.html" import avatar, like_button, user_chip with context %}
+{% from "macros/icons.html" import comment %}
 
 {% block css %}
     {{ super() }}
@@ -7,16 +9,14 @@
 {% endblock %}
 
 {% block content %}
-<article class="post-detail book-detail">
+<article class="post-detail book-detail mb-4">
     {% if not post.is_active %}
         <div class="alert alert-warning">Це чернетка — її бачите лише ви{% if current_user.is_admin and current_user.id != post.user_id %} (як адміністратор){% endif %}.</div>
     {% endif %}
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        {{ user_chip(post.user, post.posted.strftime('%d.%m.%Y %H:%M')) }}
         {{ type_badge(post) }}
-        <span class="text-muted small">
-            {{ post.user.username }} · {{ post.posted.strftime('%d.%m.%Y %H:%M') }}
-        </span>
     </div>
 
     <h1 class="books-title mb-3">{{ post.title }}</h1>
@@ -24,7 +24,7 @@
     {% if post.book %}
         <a href="{{ url_for('books.book_detail', book_id=post.book.id) }}" class="post-book-card mb-4">
             {% if post.book.cover_path %}
-                <img src="{{ url_for('static', filename=post.book.cover_path) }}" alt="">
+                <img src="{{ url_for('uploaded_file', filename=post.book.cover_path) }}" alt="">
             {% endif %}
             <span>
                 <span class="post-book-title">{{ post.book.title }}</span>
@@ -35,7 +35,7 @@
     {% endif %}
 
     {% if post.image_path %}
-        <img src="{{ url_for('static', filename=post.image_path) }}" class="post-detail-image mb-4"
+        <img src="{{ url_for('uploaded_file', filename=post.image_path) }}" class="post-detail-image mb-4"
              alt="Зображення до публікації «{{ post.title }}»">
     {% endif %}
 
@@ -45,7 +45,12 @@
 
     <div class="mb-4">{{ tag_list(post.tags) }}</div>
 
-    <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2 post-actions">
+        {{ like_button(post, liked, "lg") }}
+        <a href="#comments" class="comments-link comments-link-lg">{{ comment(20) }}<span data-comments-count>{{ post.comments_count }}</span></a>
+
+        <span class="flex-grow-1"></span>
+
         {% if can_edit %}
             <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn book-btn">Редагувати</a>
             <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-outline-danger">Видалити</a>
@@ -53,4 +58,57 @@
         <a href="{{ url_for('posts.all_posts') }}" class="btn btn-outline-secondary">До стрічки</a>
     </div>
 </article>
+
+<section id="comments" class="post-detail book-detail comments"
+         data-comments-url="{{ url_for('api.list_comments', post_id=post.id) }}"
+         data-comment-base="{{ url_for('api.update_comment', comment_id=0)[:-1] }}"
+         data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}">
+    <h2 class="books-title h4 mb-3">Коментарі <span class="comments-total" data-comments-count>{{ post.comments_count }}</span></h2>
+
+    {% if current_user.is_authenticated %}
+        <form class="comment-form mb-4" data-comment-form novalidate>
+            {{ avatar(current_user, "sm") }}
+            <div class="flex-grow-1">
+                <label for="new-comment" class="visually-hidden">Ваш коментар</label>
+                <textarea id="new-comment" class="form-control" rows="2" maxlength="2000"
+                          placeholder="Поділіться думкою…" required></textarea>
+                <div class="comment-error text-danger small mt-1" data-error hidden></div>
+                <div class="d-flex justify-content-end mt-2">
+                    <button type="submit" class="btn book-btn btn-sm-cozy">Надіслати</button>
+                </div>
+            </div>
+        </form>
+    {% else %}
+        <p class="text-muted">
+            <a href="{{ url_for('users.login', next=request.path ~ '#comments') }}">Увійдіть</a>, щоб долучитися до розмови.
+        </p>
+    {% endif %}
+
+    <div data-comments-list aria-live="polite">
+        <p class="text-muted" data-loading>Завантажуємо коментарі…</p>
+    </div>
+
+    <template id="comment-template">
+        <article class="comment" data-comment>
+            <a class="comment-avatar" data-author-link></a>
+            <div class="comment-main">
+                <div class="comment-bubble">
+                    <div class="comment-meta">
+                        <a class="comment-author" data-author-name></a>
+                        <time class="comment-time" data-time></time>
+                        <span class="comment-edited" data-edited hidden>· змінено</span>
+                    </div>
+                    <p class="comment-text" data-text></p>
+                </div>
+                <div class="comment-actions" data-actions>
+                    <button type="button" data-action="reply">Відповісти</button>
+                    <button type="button" data-action="edit">Редагувати</button>
+                    <button type="button" data-action="delete">Видалити</button>
+                </div>
+                <div class="comment-slot" data-slot></div>
+                <div class="comment-replies" data-replies></div>
+            </div>
+        </article>
+    </template>
+</section>
 {% endblock %}

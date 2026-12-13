@@ -561,6 +561,14 @@ body.dark-theme .user-profile {
 }
 
 /* Бейджі: жанр книги та теги */
+a.badge-genre {
+    text-decoration: none;
+}
+
+a.badge-genre:hover {
+    background-color: var(--cozy-sand);
+}
+
 .badge-genre {
     background-color: var(--cozy-linen);
     color: var(--cozy-brown);
@@ -625,6 +633,10 @@ a.badge-tag:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .like-btn.pop .icon-heart {
+        animation: none;
+    }
+
     .book-card,
     .book-btn,
     .btn {
@@ -633,6 +645,421 @@ a.badge-tag:hover {
 
     .book-card:hover {
         transform: none;
+    }
+}
+
+
+/* ==========================================================
+   Соціальні елементи: аватари, лайки, підписки, коментарі
+   ========================================================== */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--cozy-sand);
+    border: 2px solid var(--cozy-paper);
+    box-shadow: 0 2px 6px rgba(48, 43, 39, 0.12);
+}
+
+.avatar-initials {
+    background: linear-gradient(135deg, #e8d3bb 0%, #d4b394 100%);
+    color: var(--cozy-brown-dark);
+    font-family: var(--cozy-font-heading);
+    font-weight: 600;
+    user-select: none;
+}
+
+.avatar-xs { width: 24px; height: 24px; font-size: 10px; border-width: 1px; }
+.avatar-sm { width: 36px; height: 36px; font-size: 14px; }
+.avatar-md { width: 48px; height: 48px; font-size: 18px; }
+.avatar-lg { width: 64px; height: 64px; font-size: 24px; }
+.avatar-xl { width: 112px; height: 112px; font-size: 40px; border-width: 4px; }
+
+.user-chip,
+.card-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.card-author {
+    gap: 6px;
+    font-size: 13px;
+    color: var(--cozy-muted);
+}
+
+.card-author:hover,
+.user-chip:hover .user-chip-name {
+    color: var(--cozy-rust);
+}
+
+.user-chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.user-chip-name {
+    font-weight: 700;
+    color: var(--cozy-brown);
+}
+
+.user-chip-sub {
+    font-size: 13px;
+    color: var(--cozy-muted);
+}
+
+/* лайк */
+.like-btn,
+.comments-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--cozy-border);
+    border-radius: 999px;
+    background-color: var(--cozy-paper);
+    color: var(--cozy-muted);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.like-btn-lg,
+.comments-link-lg {
+    padding: 8px 16px;
+    font-size: 16px;
+}
+
+.like-btn .icon-heart {
+    fill: transparent;
+    transition: fill 0.2s ease;
+}
+
+.like-btn:hover,
+.comments-link:hover {
+    color: var(--cozy-berry);
+    border-color: #e6c6bd;
+    background-color: #fbf1ee;
+}
+
+.like-btn.is-liked {
+    color: var(--cozy-berry);
+    border-color: #e6c6bd;
+    background-color: #f8e7e2;
+}
+
+.like-btn.is-liked .icon-heart {
+    fill: currentColor;
+}
+
+.like-btn:disabled {
+    opacity: 0.7;
+}
+
+.like-btn.pop .icon-heart {
+    animation: heart-pop 0.35s ease;
+}
+
+@keyframes heart-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+/* підписка */
+.follow-btn {
+    background-color: var(--cozy-brown);
+    border: 1px solid var(--cozy-brown);
+    color: #fff;
+    min-width: 150px;
+}
+
+.follow-btn:hover {
+    background-color: var(--cozy-rust);
+    border-color: var(--cozy-rust);
+    color: #fff;
+}
+
+.follow-btn.is-following {
+    background-color: var(--cozy-paper);
+    color: var(--cozy-brown);
+    border-color: var(--cozy-border);
+}
+
+.follow-btn.is-following:hover {
+    background-color: #fbf1ee;
+    color: var(--cozy-berry);
+    border-color: #e6c6bd;
+}
+
+.btn-sm-cozy {
+    padding: 6px 16px;
+    font-size: 14px;
+}
+
+/* вкладки стрічки */
+.cozy-tabs {
+    gap: 6px;
+}
+
+.cozy-tabs .nav-link {
+    color: var(--cozy-brown);
+    background-color: transparent;
+    border: 1px solid var(--cozy-border);
+    border-radius: 999px;
+    padding: 6px 16px;
+}
+
+.cozy-tabs .nav-link:hover {
+    background-color: var(--cozy-linen);
+    color: var(--cozy-brown);
+}
+
+.cozy-tabs .nav-link.active {
+    background-color: var(--cozy-brown);
+    border-color: var(--cozy-brown);
+    color: #fff;
+}
+
+/* профіль */
+.profile-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: var(--cozy-shadow);
+}
+
+.profile-hero {
+    background: linear-gradient(180deg, var(--cozy-paper) 0%, #fff 100%);
+    border: 1px solid var(--cozy-linen);
+}
+
+.profile-bio {
+    color: var(--cozy-text-soft);
+    white-space: pre-line;
+    max-width: 60ch;
+}
+
+.profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--cozy-linen);
+    color: var(--cozy-muted);
+}
+
+.profile-stats a {
+    color: var(--cozy-muted);
+    text-decoration: none;
+}
+
+.profile-stats a:hover {
+    color: var(--cozy-rust);
+}
+
+.profile-stats strong {
+    color: var(--cozy-brown);
+    font-size: 18px;
+    margin-right: 4px;
+}
+
+/* картка читача */
+.person-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--cozy-shadow);
+}
+
+.person-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.person-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.person-name {
+    font-family: var(--cozy-font-heading);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--cozy-brown);
+    overflow-wrap: anywhere;
+}
+
+.person-link:hover .person-name {
+    color: var(--cozy-rust);
+}
+
+.person-username {
+    color: var(--cozy-muted);
+    font-size: 14px;
+}
+
+.person-bio {
+    color: var(--cozy-text-soft);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* коментарі */
+.comment-form {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.comment {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.comment-avatar {
+    flex-shrink: 0;
+}
+
+.comment-main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.comment-bubble {
+    background-color: var(--cozy-cream);
+    border: 1px solid var(--cozy-linen);
+    border-radius: 4px 14px 14px 14px;
+    padding: 10px 14px;
+}
+
+.comment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.comment-author {
+    font-weight: 700;
+    color: var(--cozy-brown);
+    text-decoration: none;
+}
+
+.comment-author:hover {
+    color: var(--cozy-rust);
+}
+
+.comment-time,
+.comment-edited {
+    font-size: 12px;
+    color: var(--cozy-muted);
+}
+
+.comment-text {
+    margin: 0;
+    color: var(--cozy-ink);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.comment-deleted .comment-text {
+    color: var(--cozy-muted);
+    font-style: italic;
+}
+
+.comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 4px 6px 0;
+}
+
+.comment-actions button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cozy-muted);
+}
+
+.comment-actions button:hover {
+    color: var(--cozy-rust);
+}
+
+.comment-actions [data-action="delete"]:hover {
+    color: var(--cozy-berry);
+}
+
+.comment-slot:not(:empty) {
+    margin-top: 8px;
+}
+
+.comment-replies {
+    margin-top: 12px;
+    padding-left: 4px;
+    border-left: 2px solid var(--cozy-linen);
+}
+
+.comment-reply {
+    margin-left: 12px;
+}
+
+.comments-total {
+    display: inline-block;
+    min-width: 28px;
+    padding: 0 8px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background-color: var(--cozy-linen);
+    color: var(--cozy-brown);
+    font-family: var(--cozy-font-body);
+    font-size: 15px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+@media (max-width: 575px) {
+    .profile-card {
+        padding: 22px;
+    }
+
+    .avatar-xl {
+        width: 84px;
+        height: 84px;
+        font-size: 30px;
+    }
+
+    .comment-reply {
+        margin-left: 0;
+    }
+
+    .comment {
+        gap: 8px;
+    }
+
+    .comment-replies {
+        padding-left: 0;
+        border-left: 0;
     }
 }
 

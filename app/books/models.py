@@ -49,8 +49,8 @@ class Book(db.Model):
 
     @property
     def cover_path(self):
-        """Шлях до обкладинки відносно static (або None)."""
-        return f"uploads/covers/{self.cover}" if self.cover else None
+        """Шлях до обкладинки відносно UPLOAD_FOLDER (або None)."""
+        return f"covers/{self.cover}" if self.cover else None
 
     def can_be_edited_by(self, user) -> bool:
         if user is None or not user.is_authenticated:

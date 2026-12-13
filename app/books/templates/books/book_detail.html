@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros/posts.html" import post_card, stars %}
+{% from "macros/posts.html" import post_card, stars with context %}
 
 {% block css %}
     {{ super() }}
@@ -12,7 +12,7 @@
 
         <div class="col-md-5 text-center">
             {% if book.cover_path %}
-                <img src="{{ url_for('static', filename=book.cover_path) }}"
+                <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
                      class="detail-cover" alt="Обкладинка книги {{ book.title }}">
             {% else %}
                 <div class="empty-state p-5 cover-placeholder">Немає обкладинки</div>
@@ -73,7 +73,7 @@
     {% if posts %}
         <div class="row g-4">
             {% for post in posts %}
-                <div class="col-sm-6 col-lg-4">{{ post_card(post, show_book=false) }}</div>
+                <div class="col-sm-6 col-lg-4">{{ post_card(post, show_book=false, liked=post.id in liked_ids) }}</div>
             {% endfor %}
         </div>
     {% else %}

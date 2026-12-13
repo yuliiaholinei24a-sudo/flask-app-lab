@@ -11,11 +11,14 @@ from flask import (
 )
 from flask_login import current_user, login_required, login_user, logout_user
 
+from sqlalchemy import func, or_
+
 from app import db
-from .models import User
+from app.images import ImageUploadError, delete_image, save_image
+from .models import Profile, User, follows
 
 from . import user_bp
-from .forms import LoginForm, RegistrationForm
+from .forms import LoginForm, ProfileForm, RegistrationForm
 
 
 COOKIE_PREFIX = "lab4_"
@@ -107,28 +110,170 @@ def login():
     )
 
 
+PEOPLE_PER_PAGE = 12
+PROFILE_POSTS_PER_PAGE = 9
+AVATARS_FOLDER = "avatars"
+
+
+def following_ids_of_current_user(users) -> set[int]:
+    if not current_user.is_authenticated or not users:
+        return set()
+    return set(db.session.scalars(
+        db.select(follows.c.followed_id).where(
+            follows.c.follower_id == current_user.id,
+            follows.c.followed_id.in_([u.id for u in users]),
+        )
+    ))
+
+
+def get_user_or_404(username):
+    return db.one_or_404(db.select(User).where(User.username == username))
+
+
 @user_bp.route("/account")
 @login_required
 def account():
     return render_template(
         "users/account.html",
-        title="Account",
+        title="Мій акаунт",
         user=current_user,
+        followers_count=current_user.followers_count(),
+        following_count=current_user.following_count(),
+    )
+
+
+@user_bp.route("/account/edit", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    profile = current_user.get_or_create_profile()
+    form = ProfileForm(obj=profile)
+
+    if not form.is_submitted():
+        form.favorite_genre_id.data = profile.favorite_genre_id or 0
+
+    if form.validate_on_submit():
+        try:
+            new_avatar = save_image(form.avatar.data, AVATARS_FOLDER, max_size=(256, 256), square=True)
+        except ImageUploadError as error:
+            form.avatar.errors.append(str(error))
+        else:
+            if new_avatar or form.remove_avatar.data:
+                delete_image(profile.avatar, AVATARS_FOLDER)
+                profile.avatar = new_avatar
+
+            profile.display_name = form.display_name.data or None
+            profile.bio = form.bio.data or None
+            profile.favorite_genre_id = form.favorite_genre_id.data or None
+            db.session.commit()
+
+            flash("Профіль оновлено.", "success")
+            return redirect(url_for("users.public_profile", username=current_user.username))
+
+    return render_template(
+        "users/edit_profile.html",
+        title="Редагування профілю",
+        form=form,
+        profile=profile,
     )
 
 
 @user_bp.route("/list")
-@login_required
 def users_list():
-    users = db.session.scalars(
-        db.select(User).order_by(User.id)
-    ).all()
+    query = request.args.get("q", "").strip().lstrip("@")
+
+    stmt = db.select(User).outerjoin(Profile).order_by(User.username)
+    if query:
+        pattern = f"%{query}%"
+        stmt = stmt.where(or_(User.username.ilike(pattern), Profile.display_name.ilike(pattern)))
+
+    pagination = db.paginate(stmt, per_page=PEOPLE_PER_PAGE, error_out=False)
 
     return render_template(
         "users/users_list.html",
-        title="Users List",
-        users=users,
+        title="Читачі",
+        heading="Читачі",
+        pagination=pagination,
+        users=pagination.items,
+        following_ids=following_ids_of_current_user(pagination.items),
+        query=query,
+        searchable=True,
     )
+
+
+@user_bp.route("/u/<username>")
+def public_profile(username):
+    from app.posts.helpers import liked_post_ids
+    from app.posts.models import POST_REVIEW, Post
+
+    user = get_user_or_404(username)
+    is_owner = current_user.is_authenticated and current_user.id == user.id
+
+    stmt = db.select(Post).where(Post.user_id == user.id)
+    if not is_owner:
+        stmt = stmt.where(Post.is_active.is_(True))
+    stmt = stmt.order_by(Post.posted.desc(), Post.id.desc())
+
+    pagination = db.paginate(stmt, per_page=PROFILE_POSTS_PER_PAGE, error_out=False)
+
+    reviews_count = db.session.scalar(
+        db.select(func.count(Post.id)).where(
+            Post.user_id == user.id, Post.post_type == POST_REVIEW, Post.is_active.is_(True),
+        )
+    )
+
+    return render_template(
+        "users/public_profile.html",
+        title=user.display_name,
+        profile_user=user,
+        is_owner=is_owner,
+        is_following=current_user.is_authenticated and current_user.is_following(user),
+        pagination=pagination,
+        posts=pagination.items,
+        liked_ids=liked_post_ids(pagination.items),
+        followers_count=user.followers_count(),
+        following_count=user.following_count(),
+        reviews_count=reviews_count,
+    )
+
+
+def people_page(user, relation):
+    if relation == "followers":
+        stmt = (
+            db.select(User).join(follows, follows.c.follower_id == User.id)
+            .where(follows.c.followed_id == user.id)
+        )
+        heading = f"Підписники {user.display_name}"
+    else:
+        stmt = (
+            db.select(User).join(follows, follows.c.followed_id == User.id)
+            .where(follows.c.follower_id == user.id)
+        )
+        heading = f"{user.display_name} читає"
+
+    stmt = stmt.order_by(follows.c.created_at.desc())
+    pagination = db.paginate(stmt, per_page=PEOPLE_PER_PAGE, error_out=False)
+
+    return render_template(
+        "users/users_list.html",
+        title=heading,
+        heading=heading,
+        back_user=user,
+        pagination=pagination,
+        users=pagination.items,
+        following_ids=following_ids_of_current_user(pagination.items),
+        query="",
+        searchable=False,
+    )
+
+
+@user_bp.route("/u/<username>/followers")
+def followers(username):
+    return people_page(get_user_or_404(username), "followers")
+
+
+@user_bp.route("/u/<username>/following")
+def following(username):
+    return people_page(get_user_or_404(username), "following")
 
 
 @user_bp.route("/logout", methods=["GET", "POST"])

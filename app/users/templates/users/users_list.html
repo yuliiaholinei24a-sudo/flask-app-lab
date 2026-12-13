@@ -1,34 +1,53 @@
 {% extends "base.html" %}
+{% from "macros/social.html" import avatar, follow_button with context %}
+{% from "macros/pagination.html" import render_pagination %}
 
 {% block content %}
-<div class="contact-page my-4">
-    <h1 class="books-title mb-4">Users List ({{ users|length }})</h1>
+<section class="books-page">
+    {% if back_user %}
+        <a href="{{ url_for('users.public_profile', username=back_user.username) }}" class="d-inline-block mb-2">← До профілю {{ back_user.display_name }}</a>
+    {% endif %}
+    <h1 class="books-title mb-4">{{ heading }}</h1>
+
+    {% if searchable %}
+        <form method="get" action="{{ url_for('users.users_list') }}" class="search-panel row g-2 mx-0 mb-4" role="search">
+            <div class="col-sm-9 col-md-10">
+                <input type="search" name="q" value="{{ query }}" class="form-control"
+                       placeholder="Пошук за ім'ям або @нікнеймом" aria-label="Пошук читачів">
+            </div>
+            <div class="col-sm-3 col-md-2 d-grid">
+                <button type="submit" class="btn book-btn">Знайти</button>
+            </div>
+        </form>
+    {% endif %}
 
     {% if users %}
-        <div class="table-responsive users-table">
-            <table class="table mb-0 align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Id</th>
-                        <th scope="col">Username</th>
-                        <th scope="col">Email</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for user in users %}
-                        <tr>
-                            <td>{{ user.id }}</td>
-                            <td>{{ user.username }}</td>
-                            <td>{{ user.email }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="row g-3">
+            {% for user in users %}
+                <div class="col-sm-6 col-lg-4">
+                    <div class="person-card h-100">
+                        <a href="{{ url_for('users.public_profile', username=user.username) }}" class="person-link">
+                            {{ avatar(user, "lg") }}
+                            <span class="person-text">
+                                <span class="person-name">{{ user.display_name }}</span>
+                                <span class="person-username">@{{ user.username }}</span>
+                            </span>
+                        </a>
+                        {% if user.profile and user.profile.bio %}
+                            <p class="person-bio">{{ user.profile.bio | truncate(90) }}</p>
+                        {% endif %}
+                        <div class="mt-auto">
+                            {{ follow_button(user, user.id in following_ids, "w-100") }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
+        {{ render_pagination(pagination, "Сторінки читачів") }}
     {% else %}
-        <div class="resume-section text-center">
-            <p class="mb-0">Зареєстрованих користувачів поки що немає.</p>
+        <div class="empty-state text-center py-5 px-3">
+            <p class="mb-0">{% if query %}Нікого не знайдено.{% else %}Тут поки порожньо.{% endif %}</p>
         </div>
     {% endif %}
-</div>
+</section>
 {% endblock %}

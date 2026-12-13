@@ -2,12 +2,12 @@ import os
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase
@@ -66,6 +66,7 @@ def create_app(config_name=None):
     from .users import user_bp
     from .books import book_bp
     from .posts import post_bp
+    from .api import api_bp
 
     from .text import register_text_filters
 
@@ -74,6 +75,16 @@ def create_app(config_name=None):
     app.register_blueprint(user_bp)
     app.register_blueprint(book_bp)
     app.register_blueprint(post_bp)
+    app.register_blueprint(api_bp)
+
+    @app.route("/uploads/<path:filename>")
+    def uploaded_file(filename):
+        """Файли користувачів (обкладинки, аватари, фото постів).
+
+        send_from_directory не дозволяє вийти за межі UPLOAD_FOLDER (../),
+        тож теку можна винести будь-куди через змінну середовища.
+        """
+        return send_from_directory(app.config["UPLOAD_FOLDER"], filename, max_age=7 * 24 * 3600)
 
     @app.template_global()
     def url_with_page(page):
@@ -87,6 +98,14 @@ def create_app(config_name=None):
         flash("Файл завеликий. Максимальний розмір — 5 МБ.", "danger")
         return redirect(request.path)
 
+    @app.errorhandler(CSRFError)
+    def csrf_error(error):
+        from .api.errors import error_response, is_api_request
+
+        if is_api_request():
+            return error_response(400, "CSRF-токен відсутній або недійсний. Оновіть сторінку.")
+        return render_template("403.html", title="Сесія застаріла"), 400
+
     @app.errorhandler(403)
     def forbidden(error):
         return render_template(
@@ -94,8 +113,20 @@ def create_app(config_name=None):
             title="Доступ заборонено",
         ), 403
 
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        from .api.errors import error_response, is_api_request
+
+        if is_api_request():
+            return error_response(405, "Метод не підтримується для цього ресурсу.")
+        return error
+
     @app.errorhandler(404)
     def page_not_found(error):
+        from .api.errors import error_response, is_api_request
+
+        if is_api_request():
+            return error_response(404, "Ресурс не знайдено.")
         return render_template(
             "404.html",
             title="Сторінку не знайдено",

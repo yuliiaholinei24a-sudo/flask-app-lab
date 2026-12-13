@@ -1,0 +1,51 @@
+{% from "macros/icons.html" import heart %}
+
+{% macro avatar(user, size="md") %}
+    {% if user.avatar_path %}
+        <img src="{{ url_for('uploaded_file', filename=user.avatar_path) }}" class="avatar avatar-{{ size }}"
+             alt="Аватар {{ user.display_name }}" loading="lazy">
+    {% else %}
+        <span class="avatar avatar-{{ size }} avatar-initials" aria-hidden="true">{{ user.initials }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro like_button(post, liked=false, size="sm") %}
+    {% if current_user.is_authenticated %}
+        <button type="button" class="like-btn like-btn-{{ size }}{% if liked %} is-liked{% endif %}"
+                data-like-url="{{ url_for('api.like_post', post_id=post.id) }}"
+                aria-pressed="{{ 'true' if liked else 'false' }}"
+                aria-label="{{ 'Прибрати вподобання' if liked else 'Вподобати' }}">
+            {{ heart(20 if size == 'lg' else 17) }}
+            <span data-like-count>{{ post.likes_count }}</span>
+        </button>
+    {% else %}
+        <a href="{{ url_for('users.login', next=request.path) }}" class="like-btn like-btn-{{ size }}"
+           aria-label="Увійдіть, щоб вподобати">
+            {{ heart(20 if size == 'lg' else 17) }}
+            <span>{{ post.likes_count }}</span>
+        </a>
+    {% endif %}
+{% endmacro %}
+
+{% macro follow_button(user, following=false, extra_class="") %}
+    {% if current_user.is_authenticated and current_user.id != user.id %}
+        <button type="button" class="btn follow-btn {{ extra_class }}{% if following %} is-following{% endif %}"
+                data-follow-url="{{ url_for('api.follow_user', username=user.username) }}"
+                data-username="{{ user.username }}"
+                aria-pressed="{{ 'true' if following else 'false' }}">
+            <span data-follow-label>{{ 'Ви підписані' if following else 'Підписатися' }}</span>
+        </button>
+    {% elif not current_user.is_authenticated %}
+        <a href="{{ url_for('users.login', next=request.path) }}" class="btn follow-btn {{ extra_class }}">Підписатися</a>
+    {% endif %}
+{% endmacro %}
+
+{% macro user_chip(user, sub="") %}
+    <a href="{{ url_for('users.public_profile', username=user.username) }}" class="user-chip">
+        {{ avatar(user, "sm") }}
+        <span class="user-chip-text">
+            <span class="user-chip-name">{{ user.display_name }}</span>
+            {% if sub %}<span class="user-chip-sub">{{ sub }}</span>{% endif %}
+        </span>
+    </a>
+{% endmacro %}

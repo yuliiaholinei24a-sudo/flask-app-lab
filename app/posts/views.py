@@ -11,6 +11,9 @@ from app.users.permissions import require_owner_or_admin
 
 from . import post_bp
 from .forms import DeletePostForm, PostForm, parse_tags
+from app.users.models import follows
+
+from .helpers import liked_post_ids
 from .models import POST_REVIEW, POST_TYPES, Post, Tag
 
 
@@ -67,8 +70,18 @@ def all_posts():
     query = request.args.get("q", "").strip()
     post_type = request.args.get("type", "").strip()
     tag_name = request.args.get("tag", "").strip().lstrip("#").lower()
+    scope = request.args.get("scope", "all")
 
     stmt = feed_query().where(Post.is_active.is_(True))
+
+    if scope == "following":
+        if not current_user.is_authenticated:
+            return current_app.login_manager.unauthorized()
+        # Персоналізована стрічка: пости тих, на кого підписаний, і власні.
+        followed_ids = db.select(follows.c.followed_id).where(follows.c.follower_id == current_user.id)
+        stmt = stmt.where(or_(Post.user_id.in_(followed_ids), Post.user_id == current_user.id))
+    else:
+        scope = "all"
 
     if query:
         pattern = f"%{query}%"
@@ -90,6 +103,8 @@ def all_posts():
         title="Стрічка",
         pagination=pagination,
         posts=pagination.items,
+        liked_ids=liked_post_ids(pagination.items),
+        scope=scope,
         query=query,
         post_type=post_type,
         tag_name=tag_name,
@@ -146,6 +161,7 @@ def detail_post(id):
         title=post.title,
         post=post,
         can_edit=post.can_be_edited_by(current_user),
+        liked=post.id in liked_post_ids([post]),
     )
 
 

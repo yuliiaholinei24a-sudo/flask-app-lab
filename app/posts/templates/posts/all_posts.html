@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros/posts.html" import post_card %}
+{% from "macros/posts.html" import post_card with context %}
 {% from "macros/pagination.html" import render_pagination %}
 
 {% block css %}
@@ -20,8 +20,22 @@
         {% endif %}
     </div>
 
+    {% if current_user.is_authenticated %}
+        <ul class="nav cozy-tabs mb-3">
+            <li class="nav-item">
+                <a class="nav-link{% if scope == 'all' %} active{% endif %}" href="{{ url_for('posts.all_posts') }}"
+                   {% if scope == 'all' %}aria-current="page"{% endif %}>Усі публікації</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if scope == 'following' %} active{% endif %}" href="{{ url_for('posts.all_posts', scope='following') }}"
+                   {% if scope == 'following' %}aria-current="page"{% endif %}>Мої підписки</a>
+            </li>
+        </ul>
+    {% endif %}
+
     <form method="get" action="{{ url_for('posts.all_posts') }}" class="search-panel row g-2 mx-0 mb-3" role="search">
         {% if tag_name %}<input type="hidden" name="tag" value="{{ tag_name }}">{% endif %}
+        {% if scope == 'following' %}<input type="hidden" name="scope" value="following">{% endif %}
         <div class="col-sm-7 col-md-8">
             <input type="search" name="q" value="{{ query }}" class="form-control"
                    placeholder="Пошук у публікаціях" aria-label="Пошук у публікаціях">
@@ -50,14 +64,14 @@
     {% if posts %}
         <div class="row g-4">
             {% for post in posts %}
-                <div class="col-sm-6 col-lg-4">{{ post_card(post) }}</div>
+                <div class="col-sm-6 col-lg-4">{{ post_card(post, liked=post.id in liked_ids) }}</div>
             {% endfor %}
         </div>
 
         {{ render_pagination(pagination, "Сторінки стрічки") }}
     {% else %}
         <div class="empty-state text-center py-5 px-3">
-            <p class="mb-0">{% if query or post_type or tag_name %}Нічого не знайдено.{% else %}Поки що тут тихо — стань першою, хто поділиться враженнями{% endif %}</p>
+            <p class="mb-0">{% if query or post_type or tag_name %}Нічого не знайдено.{% elif scope == 'following' %}Тут з'являться публікації людей, на яких ви підпишетесь. Загляньте до <a href="{{ url_for('users.users_list') }}">читачів</a>.{% else %}Поки що тут тихо — стань першою, хто поділиться враженнями{% endif %}</p>
         </div>
     {% endif %}
 </section>

@@ -54,7 +54,7 @@
             {{ render_field(form.image, accept="image/jpeg,image/png,image/webp") }}
             {% if post and post.image_path %}
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <img src="{{ url_for('static', filename=post.image_path) }}" alt="" class="rounded" style="max-height: 90px;">
+                    <img src="{{ url_for('uploaded_file', filename=post.image_path) }}" alt="" class="rounded" style="max-height: 90px;">
                     {{ render_field(form.remove_image) }}
                 </div>
             {% endif %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros/post_fields.html" import render_field %}
+{% from "macros/social.html" import avatar with context %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <h1 class="books-title mb-4">Редагування профілю</h1>
+
+        <form method="post" enctype="multipart/form-data" novalidate class="auth-card mw-100 my-0">
+            {{ form.hidden_tag() }}
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                {{ avatar(current_user, "xl") }}
+                <div class="flex-grow-1">
+                    {{ render_field(form.avatar, accept="image/jpeg,image/png,image/webp") }}
+                    {% if profile.avatar %}{{ render_field(form.remove_avatar) }}{% endif %}
+                    <div class="form-text mt-n2">Фото буде обрізане до квадрата 256×256.</div>
+                </div>
+            </div>
+
+            {{ render_field(form.display_name, placeholder=current_user.username) }}
+            {{ render_field(form.bio) }}
+            {{ render_field(form.favorite_genre_id) }}
+
+            <div class="d-flex flex-wrap gap-2">
+                {{ form.submit(class_="btn book-btn") }}
+                <a href="{{ url_for('users.public_profile', username=current_user.username) }}" class="btn btn-outline-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

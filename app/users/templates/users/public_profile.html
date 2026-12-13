@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "macros/social.html" import avatar, follow_button with context %}
+{% from "macros/posts.html" import post_card with context %}
+{% from "macros/pagination.html" import render_pagination %}
+
+{% block css %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-card profile-hero mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-4">
+        {{ avatar(profile_user, "xl") }}
+
+        <div class="flex-grow-1">
+            <h1 class="books-title mb-0">{{ profile_user.display_name }}</h1>
+            <p class="text-muted mb-2">@{{ profile_user.username }}
+                {% if profile_user.created_at %} · з нами з {{ profile_user.created_at.strftime('%m.%Y') }}{% endif %}
+            </p>
+
+            {% if profile_user.profile and profile_user.profile.bio %}
+                <p class="profile-bio mb-2">{{ profile_user.profile.bio }}</p>
+            {% endif %}
+
+            {% if profile_user.profile and profile_user.profile.favorite_genre %}
+                <p class="mb-0 small">Улюблений жанр:
+                    <a href="{{ url_for('books.book_list', genre=profile_user.profile.favorite_genre.slug) }}" class="badge badge-genre">{{ profile_user.profile.favorite_genre.name }}</a>
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-column align-items-stretch gap-2">
+            {% if is_owner %}
+                <a href="{{ url_for('users.edit_profile') }}" class="btn btn-outline-secondary">Редагувати профіль</a>
+            {% else %}
+                {{ follow_button(profile_user, is_following) }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-stats mt-4">
+        <span><strong>{{ pagination.total }}</strong> публікацій</span>
+        <span><strong>{{ reviews_count }}</strong> рецензій</span>
+        <a href="{{ url_for('users.followers', username=profile_user.username) }}"><strong data-followers-count="{{ profile_user.username }}">{{ followers_count }}</strong> підписників</a>
+        <a href="{{ url_for('users.following', username=profile_user.username) }}"><strong>{{ following_count }}</strong> підписок</a>
+    </div>
+</section>
+
+{% if posts %}
+    <div class="row g-4">
+        {% for post in posts %}
+            <div class="col-sm-6 col-lg-4">
+                {% if not post.is_active %}<span class="badge badge-genre mb-2">чернетка</span>{% endif %}
+                {{ post_card(post, liked=post.id in liked_ids) }}
+            </div>
+        {% endfor %}
+    </div>
+    {{ render_pagination(pagination, "Сторінки публікацій") }}
+{% else %}
+    <div class="empty-state text-center py-5 px-3">
+        <p class="mb-0">{% if is_owner %}У вас ще немає публікацій. <a href="{{ url_for('posts.create_post') }}">Напишіть першу</a>!{% else %}Поки що жодної публікації.{% endif %}</p>
+    </div>
+{% endif %}
+{% endblock %}

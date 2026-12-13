@@ -50,6 +50,7 @@ def book_list():
 def book_detail(book_id):
     book = db.get_or_404(Book, book_id)
 
+    from app.posts.helpers import liked_post_ids
     from app.posts.models import POST_REVIEW, Post
 
     visible = db.select(Post).where(Post.book_id == book.id, Post.is_active.is_(True))
@@ -68,6 +69,7 @@ def book_detail(book_id):
         title=book.title,
         book=book,
         posts=posts,
+        liked_ids=liked_post_ids(posts),
         avg_rating=round(avg_rating, 1) if avg_rating else None,
         reviews_count=reviews_count,
         can_edit=book.can_be_edited_by(current_user),
