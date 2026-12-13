@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload, selectinload
 from app import db
 from app.books.models import Book
 from app.images import ImageUploadError, delete_image, save_image
-from app.text import clean_html
+from app.text import prepare_post_html
 from app.users.permissions import require_owner_or_admin
 
 from . import post_bp
@@ -37,7 +37,7 @@ def resolve_tags(names):
 
 def fill_post_from_form(post, form):
     post.title = form.title.data
-    post.content = clean_html(form.content.data)
+    post.content = prepare_post_html(form.content.data)
     post.posted = form.publish_date.data
     post.post_type = form.post_type.data
     post.rating = form.rating.data if form.post_type.data == POST_REVIEW else None

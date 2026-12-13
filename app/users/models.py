@@ -187,6 +187,7 @@ class Profile(db.Model):
     display_name: Mapped[Optional[str]] = mapped_column(String(60))
     bio: Mapped[Optional[str]] = mapped_column(Text)
     avatar: Mapped[Optional[str]] = mapped_column(String(64))
+    reading_goal: Mapped[Optional[int]] = mapped_column(Integer)  # книг на рік
     email_notifications: Mapped[bool] = mapped_column(
         default=True, server_default=db.true(), nullable=False,
     )

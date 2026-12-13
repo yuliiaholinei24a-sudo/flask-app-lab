@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros/posts.html" import post_card, stars with context %}
+{% from "macros/books.html" import mini_book %}
 
 {% block css %}
     {{ super() }}
@@ -36,6 +37,26 @@
                 {% endif %}
             </div>
 
+            <div class="shelf-widget mt-3" data-shelf-url="{{ url_for('api.put_on_shelf', book_id=book.id) }}"
+                 data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}">
+                {% if current_user.is_authenticated %}
+                    <div class="shelf-buttons" role="group" aria-label="Моя полиця">
+                        {% for value, label in shelf_statuses.items() %}
+                            <button type="button" class="shelf-btn{% if my_shelf and my_shelf.status == value %} is-active{% endif %}"
+                                    data-shelf-status="{{ value }}" aria-pressed="{{ 'true' if my_shelf and my_shelf.status == value else 'false' }}">{{ label }}</button>
+                        {% endfor %}
+                        <button type="button" class="shelf-remove" data-shelf-remove {% if not my_shelf %}hidden{% endif %} aria-label="Прибрати з полиць">✕</button>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('users.login', next=request.path) }}" class="btn btn-outline-secondary btn-sm-cozy">Додати на полицю</a>
+                {% endif %}
+                <p class="shelf-counts text-muted small mt-2 mb-0">
+                    Читають: <span data-shelf-count="reading">{{ shelf_counts.reading }}</span> ·
+                    прочитали: <span data-shelf-count="read">{{ shelf_counts.read }}</span> ·
+                    хочуть прочитати: <span data-shelf-count="want">{{ shelf_counts.want }}</span>
+                </p>
+            </div>
+
             <h2 class="h4 mt-4">Про книгу</h2>
             <p class="detail-description">{{ book.description }}</p>
 
@@ -66,6 +87,17 @@
         </div>
     </div>
 </section>
+
+{% if similar %}
+<section class="books-page pt-0">
+    <h2 class="books-title h3 mb-3">Схожі книги</h2>
+    <div class="row g-3">
+        {% for item in similar %}
+            <div class="col-4 col-md-2">{{ mini_book(item) }}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <section class="books-page pt-0">
     <h2 class="books-title h3 mb-3">Що пишуть про книгу</h2>

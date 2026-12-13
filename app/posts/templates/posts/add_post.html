@@ -45,6 +45,7 @@
                 <div class="{% if form.content.errors %}is-invalid-editor{% endif %}">
                     {{ form.content(class_="form-control" ~ (" is-invalid" if form.content.errors else ""), rows=10) }}
                 </div>
+                <div class="form-text">Сховати спойлер: обгорніть текст подвійними рисками — <code>||Снейп убив Дамблдора||</code>.</div>
                 {% for error in form.content.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
             </div>
 

@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileSize
-from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, Regexp, ValidationError
+from wtforms import BooleanField, IntegerField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, EqualTo, Length, NumberRange, Optional, Regexp, ValidationError
 
 from app.images import ALLOWED_EXTENSIONS, MAX_FILE_SIZE
 
@@ -111,6 +111,12 @@ class ProfileForm(FlaskForm):
     )
 
     remove_avatar = BooleanField("Видалити аватар")
+
+    reading_goal = IntegerField(
+        "Ціль на рік (книг)",
+        validators=[Optional(), NumberRange(min=1, max=365, message="Від 1 до 365 книг.")],
+        render_kw={"placeholder": "наприклад, 24"},
+    )
 
     email_notifications = BooleanField("Надсилати листи про нових підписників і коментарі", default=True)
 

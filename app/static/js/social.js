@@ -81,6 +81,56 @@
         }
     });
 
+    /* ---------- книжкові полиці ---------- */
+
+    document.addEventListener("click", async (event) => {
+        const widget = event.target.closest("[data-shelf-url]");
+        const button = event.target.closest("[data-shelf-status], [data-shelf-remove]");
+        if (!widget || !button || button.disabled) return;
+
+        const removing = button.hasAttribute("data-shelf-remove") || button.getAttribute("aria-pressed") === "true";
+        const buttons = widget.querySelectorAll("button");
+        buttons.forEach((b) => { b.disabled = true; });
+        try {
+            const data = removing
+                ? await api("DELETE", widget.dataset.shelfUrl)
+                : await api("PUT", widget.dataset.shelfUrl, { status: button.dataset.shelfStatus });
+
+            widget.querySelectorAll("[data-shelf-status]").forEach((b) => {
+                const active = b.dataset.shelfStatus === data.status;
+                b.classList.toggle("is-active", active);
+                b.setAttribute("aria-pressed", String(active));
+            });
+            widget.querySelector("[data-shelf-remove]").hidden = !data.status;
+            Object.entries(data.counts).forEach(([status, count]) => {
+                const el = widget.querySelector(`[data-shelf-count="${status}"]`);
+                if (el) el.textContent = count;
+            });
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            buttons.forEach((b) => { b.disabled = false; });
+        }
+    });
+
+    /* ---------- спойлери ---------- */
+
+    document.querySelectorAll(".rich-text .spoiler").forEach((spoiler) => {
+        spoiler.setAttribute("role", "button");
+        spoiler.setAttribute("tabindex", "0");
+        spoiler.setAttribute("aria-label", "Спойлер — натисніть, щоб показати");
+        const reveal = () => {
+            spoiler.classList.add("is-revealed");
+            spoiler.removeAttribute("role");
+            spoiler.removeAttribute("aria-label");
+            spoiler.removeAttribute("tabindex");
+        };
+        spoiler.addEventListener("click", reveal, { once: true });
+        spoiler.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); }
+        });
+    });
+
     /* ---------- коментарі ---------- */
 
     const section = document.getElementById("comments");

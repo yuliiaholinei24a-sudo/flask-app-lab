@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from flask import (
+    abort,
     flash,
     make_response,
     redirect,
@@ -15,7 +16,10 @@ from sqlalchemy import func, or_
 
 from app import db, limiter
 from app.images import ImageUploadError, delete_image, save_image
+from app.books.models import SHELF_STATUSES
+
 from .models import Profile, User, follows
+from .stats import reading_stats, shelf_counts
 
 from . import user_bp
 from .forms import LoginForm, ProfileForm, RegistrationForm
@@ -167,6 +171,7 @@ def edit_profile():
             profile.bio = form.bio.data or None
             profile.favorite_genre_id = form.favorite_genre_id.data or None
             profile.email_notifications = form.email_notifications.data
+            profile.reading_goal = form.reading_goal.data or None
             db.session.commit()
 
             flash("Профіль оновлено.", "success")
@@ -191,9 +196,16 @@ def users_list():
 
     pagination = db.paginate(stmt, per_page=PEOPLE_PER_PAGE, error_out=False)
 
+    suggestions = []
+    if current_user.is_authenticated and not query and pagination.page == 1:
+        from app.recommendations import suggested_people
+
+        suggestions = suggested_people(current_user, limit=3)
+
     return render_template(
         "users/users_list.html",
         title="Читачі",
+        suggestions=suggestions,
         heading="Читачі",
         pagination=pagination,
         users=pagination.items,
@@ -236,6 +248,40 @@ def public_profile(username):
         followers_count=user.followers_count(),
         following_count=user.following_count(),
         reviews_count=reviews_count,
+        shelves=shelf_counts(user),
+        stats=reading_stats(user),
+        shelf_labels=SHELF_STATUSES,
+    )
+
+
+SHELF_PAGE_SIZE = 24
+
+
+@user_bp.route("/u/<username>/shelf/<status>")
+def shelf(username, status):
+    from app.books.models import Book, ShelfEntry
+
+    if status not in SHELF_STATUSES:
+        abort(404)
+    user = get_user_or_404(username)
+
+    stmt = (
+        db.select(ShelfEntry)
+        .join(Book)
+        .where(ShelfEntry.user_id == user.id, ShelfEntry.status == status)
+        .order_by(ShelfEntry.updated_at.desc())
+    )
+    pagination = db.paginate(stmt, per_page=SHELF_PAGE_SIZE, error_out=False)
+
+    return render_template(
+        "users/shelf.html",
+        title=f"{SHELF_STATUSES[status]} · {user.display_name}",
+        profile_user=user,
+        status=status,
+        shelf_labels=SHELF_STATUSES,
+        shelves=shelf_counts(user),
+        pagination=pagination,
+        entries=pagination.items,
     )
 
 

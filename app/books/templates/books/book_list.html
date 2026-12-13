@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros/pagination.html" import render_pagination %}
+{% from "macros/books.html" import mini_book %}
 
 {% block content %}
 <section class="books-page">
@@ -31,6 +32,17 @@
             <button type="submit" class="btn book-btn">Знайти</button>
         </div>
     </form>
+
+    {% if recommended %}
+        <section class="recommend-strip mb-4" aria-labelledby="recommended-title">
+            <h2 id="recommended-title" class="books-title h5 mb-3">Рекомендуємо вам</h2>
+            <div class="row g-3">
+                {% for item in recommended %}
+                    <div class="col-4 col-md-2">{{ mini_book(item) }}</div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 
     {% if query or current_genre %}
         <p class="text-muted">

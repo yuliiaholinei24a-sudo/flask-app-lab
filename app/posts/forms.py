@@ -114,7 +114,7 @@ class PostForm(FlaskForm):
         ]
 
     def validate_content(self, field):
-        if not html_to_text(field.data):
+        if not html_to_text(field.data, hide_spoilers=False):
             raise ValidationError("Введіть текст публікації.")
 
     def validate_book_id(self, field):

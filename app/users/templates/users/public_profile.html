@@ -8,6 +8,13 @@
     <link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
 {% endblock %}
 
+{% block scripts %}
+    {% if shelves.read %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+        <script src="{{ url_for('static', filename='js/stats.js') }}"></script>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
 <section class="profile-card profile-hero mb-4">
     <div class="d-flex flex-wrap align-items-center gap-4">
@@ -47,6 +54,65 @@
     </div>
 </section>
 
+<section class="profile-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 class="books-title h4 mb-0">Книжкові полиці</h2>
+        {% if stats.goal %}
+            <span class="text-muted small">Ціль {{ stats.year }}: {{ stats.read_this_year }} з {{ stats.goal }}</span>
+        {% endif %}
+    </div>
+
+    <div class="shelf-tiles mb-3">
+        {% for value, label in shelf_labels.items() %}
+            <a href="{{ url_for('users.shelf', username=profile_user.username, status=value) }}" class="shelf-tile">
+                <span class="shelf-tile-value">{{ shelves[value] }}</span>
+                <span class="shelf-tile-label">{{ label }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if stats.goal %}
+        <div class="goal-progress mb-3" role="progressbar" aria-label="Прогрес читацької цілі"
+             aria-valuenow="{{ stats.read_this_year }}" aria-valuemin="0" aria-valuemax="{{ stats.goal }}">
+            <span style="width: {{ stats.goal_percent }}%"></span>
+        </div>
+    {% endif %}
+
+    {% if shelves.read %}
+        <div class="row g-4 mt-1">
+            <div class="col-lg-7">
+                <h3 class="chart-title">Прочитано за місяцями, {{ stats.year }}</h3>
+                <div class="chart-box"><canvas id="chart-monthly" aria-label="Кількість прочитаних книг за місяцями {{ stats.year }} року" role="img"></canvas></div>
+            </div>
+            <div class="col-lg-5">
+                <h3 class="chart-title">Улюблені жанри (прочитане)</h3>
+                <div class="chart-box"><canvas id="chart-genres" aria-label="Прочитані книги за жанрами" role="img"></canvas></div>
+            </div>
+        </div>
+        <details class="chart-table mt-3">
+            <summary>Показати дані таблицею</summary>
+            <div class="row">
+                <div class="col-md-7">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th scope="col">Місяць</th><th scope="col">Книг</th></tr></thead>
+                        <tbody>{% for m in stats.months %}<tr><td>{{ m }}</td><td>{{ stats.monthly[loop.index0] }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+                <div class="col-md-5">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th scope="col">Жанр</th><th scope="col">Книг</th></tr></thead>
+                        <tbody>{% for g in stats.genres %}<tr><td>{{ g.name }}</td><td>{{ g.count }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </div>
+        </details>
+        <script type="application/json" id="reading-stats">{{ stats | tojson }}</script>
+    {% else %}
+        <p class="text-muted mb-0">Статистика з'явиться, щойно на полиці «Прочитано» буде перша книга.</p>
+    {% endif %}
+</section>
+
+<h2 class="books-title h4 mb-3">Публікації</h2>
 {% if posts %}
     <div class="row g-4">
         {% for post in posts %}

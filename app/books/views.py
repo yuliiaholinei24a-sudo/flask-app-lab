@@ -8,7 +8,7 @@ from app.users.permissions import admin_required, require_owner_or_admin
 
 from . import COVERS_FOLDER, book_bp
 from .forms import BookForm, DeleteBookForm
-from .models import Book, Genre
+from .models import SHELF_STATUSES, Book, Genre, ShelfEntry
 
 
 BOOKS_PER_PAGE = 9
@@ -35,6 +35,12 @@ def book_list():
     pagination = db.paginate(stmt, per_page=BOOKS_PER_PAGE, error_out=False)
     genres = db.session.scalars(db.select(Genre).order_by(Genre.name)).all()
 
+    recommended = []
+    if current_user.is_authenticated and not query and not current_genre and pagination.page == 1:
+        from app.recommendations import recommended_books
+
+        recommended = recommended_books(current_user, limit=6)
+
     return render_template(
         "books/book_list.html",
         title="Каталог книг",
@@ -43,6 +49,7 @@ def book_list():
         genres=genres,
         current_genre=current_genre,
         query=query,
+        recommended=recommended,
     )
 
 
@@ -50,7 +57,9 @@ def book_list():
 def book_detail(book_id):
     book = db.get_or_404(Book, book_id)
 
+    from app.api.shelves import shelf_counts
     from app.posts.helpers import liked_post_ids
+    from app.recommendations import similar_books
     from app.posts.models import POST_REVIEW, Post
 
     visible = db.select(Post).where(Post.book_id == book.id, Post.is_active.is_(True))
@@ -70,6 +79,10 @@ def book_detail(book_id):
         book=book,
         posts=posts,
         liked_ids=liked_post_ids(posts),
+        shelf_counts=shelf_counts(book.id),
+        my_shelf=(db.session.get(ShelfEntry, (current_user.id, book.id)) if current_user.is_authenticated else None),
+        shelf_statuses=SHELF_STATUSES,
+        similar=similar_books(book),
         avg_rating=round(avg_rating, 1) if avg_rating else None,
         reviews_count=reviews_count,
         can_edit=book.can_be_edited_by(current_user),

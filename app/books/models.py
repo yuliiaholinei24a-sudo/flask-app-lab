@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
 from app import db
 
@@ -65,3 +65,48 @@ class Book(db.Model):
 
     def __repr__(self):
         return f"<Book {self.id}: {self.title!r}>"
+
+
+SHELF_WANT = "want"
+SHELF_READING = "reading"
+SHELF_READ = "read"
+SHELF_STATUSES = {
+    SHELF_WANT: "Хочу прочитати",
+    SHELF_READING: "Читаю",
+    SHELF_READ: "Прочитано",
+}
+
+
+class ShelfEntry(db.Model):
+    """Association Object (Many-to-Many з даними): книга на полиці користувача."""
+
+    __tablename__ = "shelf_entries"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    book_id: Mapped[int] = mapped_column(ForeignKey("books.id", ondelete="CASCADE"), primary_key=True)
+    status: Mapped[str] = mapped_column(
+        Enum(*SHELF_STATUSES, name="shelf_status", native_enum=False, create_constraint=True),
+        nullable=False,
+        index=True,
+    )
+    added_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False)
+    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+    user = relationship("User", backref=backref("shelf_entries", cascade="all, delete-orphan", lazy="dynamic"))
+    book = relationship("Book", backref=backref("shelf_entries", cascade="all, delete-orphan", lazy="dynamic"))
+
+    @property
+    def status_label(self) -> str:
+        return SHELF_STATUSES[self.status]
+
+    def set_status(self, status: str) -> None:
+        self.status = status
+        self.updated_at = utc_now()
+        if status == SHELF_READ:
+            self.finished_at = self.finished_at or utc_now()
+        else:
+            self.finished_at = None
+
+    def __repr__(self):
+        return f"<ShelfEntry user={self.user_id} book={self.book_id} {self.status}>"

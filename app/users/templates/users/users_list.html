@@ -21,6 +21,29 @@
         </form>
     {% endif %}
 
+    {% if suggestions %}
+        <section class="recommend-strip mb-4" aria-labelledby="suggest-title">
+            <h2 id="suggest-title" class="books-title h5 mb-3">Кого почитати</h2>
+            <div class="row g-3">
+                {% for user in suggestions %}
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <a href="{{ url_for('users.public_profile', username=user.username) }}" class="person-link flex-grow-1">
+                                {{ avatar(user, "md") }}
+                                <span class="person-text">
+                                    <span class="person-name">{{ user.display_name }}</span>
+                                    <span class="person-username">@{{ user.username }}</span>
+                                </span>
+                            </a>
+                            {{ follow_button(user, false, "btn-sm-cozy") }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        <h2 class="books-title h5 mb-3">Усі читачі</h2>
+    {% endif %}
+
     {% if users %}
         <div class="row g-3">
             {% for user in users %}

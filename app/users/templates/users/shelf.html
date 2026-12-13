@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros/books.html" import mini_book %}
+{% from "macros/pagination.html" import render_pagination %}
+
+{% block content %}
+<section class="books-page">
+    <a href="{{ url_for('users.public_profile', username=profile_user.username) }}" class="d-inline-block mb-2">← До профілю {{ profile_user.display_name }}</a>
+    <h1 class="books-title mb-3">Полиці {{ profile_user.display_name }}</h1>
+
+    <ul class="nav cozy-tabs mb-4">
+        {% for value, label in shelf_labels.items() %}
+            <li class="nav-item">
+                <a class="nav-link{% if value == status %} active{% endif %}" href="{{ url_for('users.shelf', username=profile_user.username, status=value) }}"
+                   {% if value == status %}aria-current="page"{% endif %}>{{ label }} · {{ shelves[value] }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if entries %}
+        <div class="row g-3">
+            {% for entry in entries %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    {{ mini_book(entry.book, ("прочитано " ~ entry.finished_at.strftime('%d.%m.%Y')) if entry.finished_at else "") }}
+                </div>
+            {% endfor %}
+        </div>
+        {{ render_pagination(pagination, "Сторінки полиці") }}
+    {% else %}
+        <div class="empty-state text-center py-5 px-3"><p class="mb-0">На цій полиці поки порожньо.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

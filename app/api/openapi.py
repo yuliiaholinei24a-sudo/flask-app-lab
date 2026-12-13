@@ -17,6 +17,7 @@ AUTH_ERRORS = {
 
 POST_ID = {"name": "post_id", "in": "path", "required": True, "schema": {"type": "integer"}}
 COMMENT_ID = {"name": "comment_id", "in": "path", "required": True, "schema": {"type": "integer"}}
+BOOK_ID = {"name": "book_id", "in": "path", "required": True, "schema": {"type": "integer"}}
 USERNAME = {"name": "username", "in": "path", "required": True, "schema": {"type": "string"}}
 
 
@@ -85,12 +86,23 @@ def build_spec():
                 "LikeState": {"type": "object", "properties": {
                     "post_id": {"type": "integer"}, "liked": {"type": "boolean"}, "likes_count": {"type": "integer"},
                 }},
+                "ShelfInput": {"type": "object", "required": ["status"], "properties": {
+                    "status": {"type": "string", "enum": ["want", "reading", "read"]},
+                }},
+                "ShelfState": {"type": "object", "properties": {
+                    "book_id": {"type": "integer"},
+                    "status": {"type": "string", "nullable": True, "enum": ["want", "reading", "read", None]},
+                    "status_label": {"type": "string", "nullable": True},
+                    "counts": {"type": "object", "properties": {
+                        "want": {"type": "integer"}, "reading": {"type": "integer"}, "read": {"type": "integer"},
+                    }},
+                }},
                 "FollowState": {"type": "object", "properties": {
                     "username": {"type": "string"}, "following": {"type": "boolean"}, "followers_count": {"type": "integer"},
                 }},
             },
         },
-        "tags": [{"name": "Лайки"}, {"name": "Коментарі"}, {"name": "Підписки"}],
+        "tags": [{"name": "Лайки"}, {"name": "Коментарі"}, {"name": "Підписки"}, {"name": "Полиці"}],
         "paths": {
             "/posts/{post_id}/like": {
                 "parameters": [POST_ID],
@@ -133,6 +145,24 @@ def build_spec():
                     "summary": "Видалити коментар (автор коментаря, автор поста або адмін)",
                     "security": [{"session": [], "csrf": []}],
                     "responses": {"204": {"description": "Видалено"}, "403": _error("Немає прав"), **AUTH_ERRORS},
+                },
+            },
+            "/books/{book_id}/shelf": {
+                "parameters": [BOOK_ID],
+                "put": {
+                    "tags": ["Полиці"], "summary": "Поставити книгу на полицю або змінити полицю",
+                    "description": "Статус `read` фіксує дату прочитання (для статистики).",
+                    "security": [{"session": [], "csrf": []}],
+                    "requestBody": {"required": True, "content": {"application/json": {
+                        "schema": {"$ref": "#/components/schemas/ShelfInput"}}}},
+                    "responses": {"201": json_response("Книгу додано на полицю", "ShelfState"),
+                                  "200": json_response("Полицю змінено", "ShelfState"),
+                                  "422": _error("Невідома полиця"), **AUTH_ERRORS},
+                },
+                "delete": {
+                    "tags": ["Полиці"], "summary": "Прибрати книгу з полиць",
+                    "security": [{"session": [], "csrf": []}],
+                    "responses": {"200": json_response("Стан після видалення", "ShelfState"), **AUTH_ERRORS},
                 },
             },
             "/users/{username}/follow": {
